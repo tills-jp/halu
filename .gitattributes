@@ -1,5 +1,7 @@
 *.bat       text eol=crlf
 *.sh        text eol=lf
+# Linuxインストーラが読み込む .env の雛形。CRLFだとbashの読み込みで止まるため、Windowsでも LF でチェックアウトさせる
+install_scripts/.env.example text eol=lf
 nginx/*.conf text eol=lf
 # docgenゴールデンテストはバイト一致比較のため、autocrlf環境でもLFでチェックアウトさせる
 tests/golden/*.md text eol=lf

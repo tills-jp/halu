@@ -4,6 +4,20 @@
 set -e
 
 ############################################################
+# インストールする Python・PostgreSQL の版
+############################################################
+# 版を変えるときはここだけを書き換える。
+# SHA256 はダウンロード物の改ざん・破損検知用のため、版と必ず一緒に更新すること
+# （Python: python.org の各版の配布ページ、PostgreSQL: 配布元の .sha256 ファイルの値）。
+PYTHON_VERSION="3.11.17"
+PYTHON_TGZ_SHA256="53cdee63ac4bf12387b7b33a53d3b1f8f4941cad73807a7b4fe91bb001ef004a"
+POSTGRES_VERSION="16.15"
+POSTGRES_TAR_SHA256="4f200ca23dfb120ff9838f13ce06014aad1d3c432d16ee9f93ab2000c0eeef7b"
+
+# PostgreSQL のインストール先（版ごとに分け、/usr/local/pgsql からシンボリックリンクで指す）
+POSTGRES_PREFIX="/usr/local/postgresql-${POSTGRES_VERSION}"
+
+############################################################
 # 引数解析
 ############################################################
 # --clean : インストール済み環境を検出しても、全データを消去して
@@ -51,9 +65,21 @@ if [ ! -f "$ENV_FILE" ]; then
     exit 1
 fi
 
+# Windowsで編集・持ち込みした .env は改行がCRLFになっていることがあり、
+# そのまま読み込むと「$'\r': command not found」で止まるため、CRを取り除く
+if grep -q $'\r' "$ENV_FILE"; then
+    sed -i 's/\r$//' "$ENV_FILE"
+    echo "$ENV_FILE の改行コード（CRLF）をLFに変換しました。"
+fi
+
 set -a
 source "$ENV_FILE"
 set +a
+
+# PostgreSQL のデータ領域。サービス定義の PGDATA と同じ /usr/local/pgsql/data に固定する
+# （/usr/local/pgsql は版ごとのインストール先を指すため、版を変えても書き換えずに済む）。
+# 旧い .env に POSTGRE_DATA の行が残っていても、ここで上書きする。
+POSTGRE_DATA="/usr/local/pgsql/data"
 
 # 配布ソースの取得元。
 # 通常は本番リポジトリのmasterから取得する。テスト時は.envで別の取得元を指定する。
@@ -74,9 +100,9 @@ fi
 # 必須変数の非空チェック
 REQUIRED_VARS=(
     DB_USERNAME DB_PASSWORD SRV_USERNAME SRV_PASSWORD
-    DB_PORT DB_NAME DB_BACKUP_USERNAME DB_BACKUP_PASSWORD
+    DB_PORT DB_NAME
     BASH_PROFILE BASHRC CONF_FILE
-    POSTGRE_SERVICE_FILE POSTGRE_CONF POSTGRE_DATA POSTGRE_HOME
+    POSTGRE_SERVICE_FILE POSTGRE_CONF POSTGRE_HOME
     VENV_DIR VENV_BASH_FILE VENV_BASHRC HALU_CONF
 )
 for VAR in "${REQUIRED_VARS[@]}"; do
@@ -88,7 +114,7 @@ for VAR in "${REQUIRED_VARS[@]}"; do
 done
 
 # ユーザ名の文字種チェック（root権限のrm -rf・sudo -u・SQL等に展開されるため厳格に）
-for VAR in DB_USERNAME SRV_USERNAME DB_BACKUP_USERNAME; do
+for VAR in DB_USERNAME SRV_USERNAME; do
     if ! [[ "${!VAR}" =~ ^[a-z_][a-z0-9_-]*$ ]]; then
         echo "$VAR に使用できない文字が含まれています: ${!VAR}"
         echo "（先頭は英小文字または _ 、2文字目以降は英小文字・数字・_・- のみ使用できます）"
@@ -107,7 +133,7 @@ if [ "$DB_USERNAME" = "$SRV_USERNAME" ]; then
 fi
 
 # パスワードの文字種チェック（chpasswd・sed・設定ファイルへの埋め込みを壊す文字を拒否）
-for VAR in DB_PASSWORD SRV_PASSWORD DB_BACKUP_PASSWORD; do
+for VAR in DB_PASSWORD SRV_PASSWORD; do
     if ! [[ "${!VAR}" =~ ^[A-Za-z0-9_.@%^+=,~-]+$ ]]; then
         echo "$VAR に使用できない文字が含まれています。"
         echo "（英数字と _ . @ % ^ + = , ~ - のみ使用できます）"
@@ -136,9 +162,12 @@ EXISTING_ITEMS=()
 if pgrep -x postgres >/dev/null 2>&1; then
     EXISTING_ITEMS+=("PostgreSQLプロセスが稼働中")
 fi
-if [ -d /usr/local/postgresql-16.9 ]; then
-    EXISTING_ITEMS+=("PostgreSQLインストール先: /usr/local/postgresql-16.9")
-fi
+# 版に依らず検出する（旧い版のキットで入れた環境も対象にする）
+for PG_DIR in /usr/local/postgresql-*; do
+    if [ -d "$PG_DIR" ]; then
+        EXISTING_ITEMS+=("PostgreSQLインストール先: $PG_DIR")
+    fi
+done
 if [ -f "$POSTGRE_SERVICE_FILE" ]; then
     EXISTING_ITEMS+=("PostgreSQLサービス定義: $POSTGRE_SERVICE_FILE")
 fi
@@ -242,10 +271,10 @@ done
 # ファイアーウォールの設定をリロード
 sudo firewall-cmd --reload
 
-# 確認
+# 確認（--query-* は完全一致で判定する。一覧を grep すると 800/tcp が 8000/tcp に一致してしまう）
 echo "ポート開放確認:"
 for PORT in $FIREWALL_PORTS; do
-    if sudo firewall-cmd --zone=public --list-ports | grep -q "$PORT"; then
+    if sudo firewall-cmd --zone=public --query-port="$PORT" >/dev/null 2>&1; then
         echo "$PORT 開放済み"
     else
         echo "$PORT 開放失敗"
@@ -254,7 +283,7 @@ done
 
 echo "サービス開放確認:"
 for SERVICE in $FIREWALL_SERVICES; do
-    if sudo firewall-cmd --zone=public --list-services | grep -q "$SERVICE"; then
+    if sudo firewall-cmd --zone=public --query-service="$SERVICE" >/dev/null 2>&1; then
         echo "$SERVICE サービス許可済み"
     else
         echo "$SERVICE サービス許可失敗"
@@ -281,10 +310,8 @@ sudo dnf -y install tk-devel
 sudo dnf -y install kernel-devel kernel-headers bzip2-devel libdb-devel libffi-devel
 sudo dnf -y install python3-devel
 
-echo "Python 3.11 をインストールします"
-PYTHON_VERSION=3.11.13
-# ダウンロード物の改ざん・破損検知用SHA256（バージョン変更時はハッシュも更新すること）
-PYTHON_TGZ_SHA256="0f1a22f4dfd34595a29cf69ee7ea73b9eff8b1cc89d7ab29b3ab0ec04179dad8"
+# 版とSHA256は冒頭の「インストールする Python・PostgreSQL の版」で定義している
+echo "Python ${PYTHON_VERSION} をインストールします"
 cd /usr/src
 sudo wget -O Python-${PYTHON_VERSION}.tgz https://www.python.org/ftp/python/${PYTHON_VERSION}/Python-${PYTHON_VERSION}.tgz
 
@@ -326,26 +353,26 @@ else
 fi
 
 # PostgreSQLダウンロード
-# ダウンロード物の改ざん・破損検知用SHA256（バージョン変更時はハッシュも更新すること）
-POSTGRES_TAR_SHA256="df5aaddcf7841457cbf9d31b7d79124a2057cdc7cdae47e8e0271c973546618e"
-sudo wget -O /usr/local/src/postgresql-16.9.tar.gz https://ftp.postgresql.org/pub/source/v16.9/postgresql-16.9.tar.gz
+# 版とSHA256は冒頭の「インストールする Python・PostgreSQL の版」で定義している
+POSTGRES_SRC_DIR="/usr/local/src/postgresql-${POSTGRES_VERSION}"
+sudo wget -O "${POSTGRES_SRC_DIR}.tar.gz" "https://ftp.postgresql.org/pub/source/v${POSTGRES_VERSION}/postgresql-${POSTGRES_VERSION}.tar.gz"
 
 echo "PostgreSQLソースのチェックサムを検証します"
-echo "${POSTGRES_TAR_SHA256}  /usr/local/src/postgresql-16.9.tar.gz" | sha256sum -c -
+echo "${POSTGRES_TAR_SHA256}  ${POSTGRES_SRC_DIR}.tar.gz" | sha256sum -c -
 
 # インストール先のディレクトリの作成
-sudo mkdir -p /usr/local/postgresql-16.9
+sudo mkdir -p "$POSTGRES_PREFIX"
 
 # 管理ユーザをPostgresユーザに変更する
-sudo chown "$DB_USERNAME":"$DB_USERNAME" /usr/local/postgresql-16.9
+sudo chown "$DB_USERNAME":"$DB_USERNAME" "$POSTGRES_PREFIX"
 
 # ダウンロードしたソースファイルを展開
 cd /usr/local/src
-sudo tar xvzf /usr/local/src/postgresql-16.9.tar.gz
+sudo tar xvzf "${POSTGRES_SRC_DIR}.tar.gz"
 
 # 展開したソースツリーの所有者をビルド実行ユーザに変更する
 # （sudo tarで展開するとroot所有になり、非rootユーザでのconfigure/makeが権限エラーになるため）
-sudo chown -R "$DB_USERNAME":"$DB_USERNAME" /usr/local/src/postgresql-16.9
+sudo chown -R "$DB_USERNAME":"$DB_USERNAME" "$POSTGRES_SRC_DIR"
 
 # ユーザを切り替え(DB_EOFまで)
 sudo -u "$DB_USERNAME" bash <<DB_EOF
@@ -354,8 +381,8 @@ set -e
 
 # 解凍したディレクトリに移動し、configureスクリプトを使ってインストール作業を行う
 echo "PostgreSQLをインストールします。"
-cd /usr/local/src/postgresql-16.9
-./configure --prefix=/usr/local/postgresql-16.9
+cd "$POSTGRES_SRC_DIR"
+./configure --prefix="$POSTGRES_PREFIX"
 make
 make install
 DB_EOF
@@ -385,7 +412,7 @@ sudo -s <<ROOT_EOF
     set -e
 
     # シンボリックリンク作成
-    ln -fns /usr/local/postgresql-16.9 /usr/local/pgsql
+    ln -fns "$POSTGRES_PREFIX" /usr/local/pgsql
     
     if grep -q "export PATH=" "$BASH_PROFILE"; then
         echo ".bash_profileの設定は対応済みです。"
@@ -458,7 +485,7 @@ echo "$DB_PASSWORD" > /home/$DB_USERNAME/.halu_db_pwfile
 
 # 初期化（ローカル接続も含めパスワード認証(scram-sha-256)を必須にし、
 # DBスーパーユーザにパスワードを設定する）
-/usr/local/postgresql-16.9/bin/initdb -D $POSTGRE_DATA -A scram-sha-256 --pwfile=/home/$DB_USERNAME/.halu_db_pwfile
+"$POSTGRES_PREFIX"/bin/initdb -D $POSTGRE_DATA -A scram-sha-256 --pwfile=/home/$DB_USERNAME/.halu_db_pwfile
 
 # パスワードファイルを削除する
 rm -f /home/$DB_USERNAME/.halu_db_pwfile
@@ -695,19 +722,19 @@ fi
 # pythonパッケージインストール
 # ここから先は仮想環境(haluv)の中で実行する。venvは /usr/local/bin/python3.11 で
 # 作成し、上でactivate済みのため python / pip は 3.11 を指す。
-# バージョンはリポジトリ直下の requirements.txt を正とする。
+# バージョンは requirements.txt に合わせ、requirements.txt で版を指定していない
+# ライブラリもインストールする時期で版が変わらないよう、ここで固定する。
 # requirements.txt をそのまま使わないのは、開発用ツール(pytest/flake8)が
 # 含まれており本番サーバーへ入れたくないため。個別指定でバージョンだけ揃える。
 python -m pip install --upgrade pip
-pip install uvicorn==0.52.4
-pip install starlette[full]==1.6.0
+pip install uvicorn==0.54.0
+pip install starlette[full]==1.10.0
 pip install sqlalchemy==1.4.29
-pip install psycopg2-binary==2.9.6
-pip install openpyxl
-pip install pandas
-pip install msgpack-rpc-python
-pip install bcrypt
-# starlette 1.6.0 が typing_extensions>=4.10.0 を要求するため、あわせて更新する
+pip install psycopg2-binary==2.9.13
+pip install openpyxl==3.1.5
+# msgpack-rpc-python は tornado 4系を要求するため、tornado も版を固定する
+pip install msgpack-rpc-python==0.4.1 tornado==4.5.3
+# starlette 1.10.0 が typing_extensions>=4.10.0 を要求するため、あわせて更新する
 pip install typing_extensions==4.16.0
 
 # 作業ディレクトリへ移動
@@ -825,33 +852,20 @@ PGPASSWORD="$DB_PASSWORD" /usr/local/pgsql/bin/psql -v ON_ERROR_STOP=1 -U "$DB_U
 -- データベース作成
 create database "$DB_NAME";
 
--- ユーザ作成（リストア用の一時ユーザ。リストア完了後に削除する）
-create user "$DB_BACKUP_USERNAME" superuser createrole createdb password '$DB_BACKUP_PASSWORD';
-
 EOF
 
 # ---------------------------------------
 # リストア実施
 # ---------------------------------------
 
-# DBバックアップファイルの権限を変更
-chmod 755 ./sample.backup
+# DBバックアップファイルの権限を変更（読み取りだけでよいため実行権限は付けない）
+chmod 644 ./sample.backup
 
-# リストア作業を行う
-PGPASSWORD="$DB_BACKUP_PASSWORD" /usr/local/pgsql/bin/pg_restore -U "$DB_BACKUP_USERNAME" -h localhost -p "$DB_PORT" -d "$DB_NAME" sample.backup
-
-# オーナー変更を行う
-PGPASSWORD="$DB_PASSWORD" /usr/local/pgsql/bin/psql -v ON_ERROR_STOP=1 -U "$DB_USERNAME" -h localhost -p "$DB_PORT" -d "$DB_NAME" -c "REASSIGN OWNED BY $DB_BACKUP_USERNAME TO $DB_USERNAME;"
-
-# ---------------------------------------
-# psqlモードでコマンドを実施する
-# ---------------------------------------
-PGPASSWORD="$DB_PASSWORD" /usr/local/pgsql/bin/psql -v ON_ERROR_STOP=1 -U "$DB_USERNAME" -h localhost -p "$DB_PORT" -d postgres <<EOF
-
--- ユーザ削除
-drop user "$DB_BACKUP_USERNAME";
-
-EOF
+# リストア作業を行う。
+# --no-owner でバックアップ側の所有者を引き継がず、DB_USERNAME の所有で作成する
+# （所有者を受け止めるロールを作らないため、DB_USERNAME と所有者名が同じでも衝突しない。Issue #110）。
+# --single-transaction で、途中で失敗したときに作りかけのテーブルを残さない。
+PGPASSWORD="$DB_PASSWORD" /usr/local/pgsql/bin/pg_restore --no-owner --no-privileges --exit-on-error --single-transaction -U "$DB_USERNAME" -h localhost -p "$DB_PORT" -d "$DB_NAME" sample.backup
 
 DB_EOF
 

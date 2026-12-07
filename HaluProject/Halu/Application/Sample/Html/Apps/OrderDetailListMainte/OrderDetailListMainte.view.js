@@ -44,14 +44,33 @@
         $("select").prop('disabled', true);
         $("#mainTable button").prop('disabled', true);
       }
+      // Issue #29: 受注日の入力と顧客選択は新規登録時だけ可能（他モードでは非活性）
       if (mode == "insert") {
-        $("#実行").hide();
-        $("input").prop('disabled', true);
-        $("select").prop('disabled', true);
-        $("#mainTable button").prop('disabled', true);
+        $("[halu-ds-id='header'][halu-ds-field='受注日']").prop('disabled', false).removeAttr('tabindex');
+      } else {
+        $("#顧客選択").prop('disabled', true);
       }
 
       $H.log("View set項目制御 : end");
+    }
+    // ------------------------------------------------------
+    // 登録・削除の完了後表示（Issue #29）
+    // ------------------------------------------------------
+    /**
+     * 登録・削除の成功後に、実行ボタンと入力欄を非活性にする
+     * （実行ボタンの2度押しによる受注の二重登録・削除済み受注への再実行を防ぐ。
+     * 　続けて操作するときは「戻る」で一覧へ戻る）
+     */
+    ,set実行完了状態: function() {
+      $H.log("View set実行完了状態 : start");
+
+      $("#実行").prop('disabled', true);
+      $("#顧客選択").prop('disabled', true);
+      $("input").prop('disabled', true);
+      $("select").prop('disabled', true);
+      $("#mainTable button").prop('disabled', true);
+
+      $H.log("View set実行完了状態 : end");
     }
     // ------------------------------------------------------
     // 導出項目編集用カスタムイベント処理

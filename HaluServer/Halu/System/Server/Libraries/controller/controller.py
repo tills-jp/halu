@@ -82,19 +82,32 @@ class Controller():
         result : str
             Before/ After メソッド実行結果('OK'/ 'ERROR')
         """
+        # 2026-11-16 Issue #77 フックが 'ERROR' を返したら status を 'ERROR' にする（message を渡す）
+        # status が 'OK' のままだと、後続のモデル（SQL実行）が呼ばれていた
+        message = self.requestdict['message']
+
         # beforeメソッド処理
-        result = self.dynamicapp.doBeforeAfterMethod('before', record_info, temp_object)
+        result = self.dynamicapp.doBeforeAfterMethod('before', record_info, temp_object, message)
+
+        # 2026-11-16 Issue #77 before が 'ERROR' のときはバリデーションも after も実行せずに打ち切る
+        # （従来はバリデーションを飛ばすだけで after を実行し、戻り値を上書きしていた）
+        if result == 'ERROR':
+            self.clog.error(self.clogname, f"Controller: before メソッドが 'ERROR' を返したため処理を中断する id={record_info.get('id')} before={record_info.get('before')}")
+            return 'ERROR'
 
         if result == 'OK':
             for validation_info in validation_data['records']:
                 if record_info['id'] == validation_info['id']:
                     result = self.validation.checkRecordItem(record_info['record'], validation_info['record'])
                     if result == 'ERROR':
-                        return
+                        # 2026-11-16 Issue #77 戻り値なしで抜けていたため、呼び出し元が後続のレコードの処理へ進んでいた
+                        return 'ERROR'
                     break
 
         # afterメソッド処理
-        result = self.dynamicapp.doBeforeAfterMethod('after', record_info, temp_object)
+        result = self.dynamicapp.doBeforeAfterMethod('after', record_info, temp_object, message)
+        if result == 'ERROR':
+            self.clog.error(self.clogname, f"Controller: after メソッドが 'ERROR' を返したため処理を中断する id={record_info.get('id')} after={record_info.get('after')}")
 
         return result
 
@@ -163,5 +176,6 @@ class Controller():
             self.clog.debug(self.clogname, 'Controller: 例外処理が発生しました。')
 
             self.requestdict['message']['status'] = 'ERROR'
-            self.requestdict['message']['msg'] = e
+            # 2026-11-16 Issue #77 例外オブジェクトのままでは応答を返せないため文字列にする（Issue #91 と同じ型）
+            self.requestdict['message']['msg'] = str(e)
             return self.requestdict

@@ -10,7 +10,8 @@
 <title>エラー(404)</title> 
 <link href="../../../../../Application/Sample/Html/css/bootstrap-5.3.0/bootstrap.min.css?var=202607031000" rel="stylesheet"/>
 <link href="../../../../../Application/Sample/Html/css/halu-custom_default.css?var=202608311200" rel="stylesheet"/>
-<link href="../../../../../Application/Sample/Html/css/project.css?var=202608311400" rel="stylesheet"/>
+<link href="../../../../../Application/Sample/Html/css/project.css?var=202611181500" rel="stylesheet"/>
+<link href="../../../../../Application/Sample/Html/Apps/Error404/css/program.css?var=202611051230" rel="stylesheet"/>
 <script type="text/javascript" src="../../../../../System/Html/js/halutheme-preload-1.0.0.js?var=202609081100"></script>
 
 <script type="text/javascript" src="../../../../../System/Html/js/jquery-3.7.1.min.js?var=202607111000"></script>
@@ -31,12 +32,12 @@
 
 <script type="text/javascript" src="../../../../../Application/Sample/Html/js/singleTableListForm.view.mixin-1.0.0.js?var=201710041453"></script>
 <script type="text/javascript" src="../../../../../Application/Sample/Html/js/singleTableListForm.model.mixin-1.0.0.js?var=201710041453"></script>
-<script type="text/javascript" src="../../../../../Application/Sample/Html/js/singleTableListForm.controller.mixin-1.0.0.js?var=201710041453"></script>
+<script type="text/javascript" src="../../../../../Application/Sample/Html/js/singleTableListForm.controller.mixin-1.0.0.js?var=202611101200"></script>
 
-<script type="text/javascript" src="../../../../../Application/Sample/Html/Apps/Error404/Error404.appspec.js?var=201806261721"></script>
-<script type="text/javascript" src="../../../../../Application/Sample/Html/Apps/Error404/Error404.model.js?var=202609211400"></script>
-<script type="text/javascript" src="../../../../../Application/Sample/Html/Apps/Error404/Error404.view.js?var=201806261721"></script>
-<script type="text/javascript" src="../../../../../Application/Sample/Html/Apps/Error404/Error404.controller.js?var=201806261721"></script>
+<script type="text/javascript" src="../../../../../Application/Sample/Html/Apps/Error404/Error404.appspec.js?var=202611161200"></script>
+<script type="text/javascript" src="../../../../../Application/Sample/Html/Apps/Error404/Error404.model.js?var=202611161200"></script>
+<script type="text/javascript" src="../../../../../Application/Sample/Html/Apps/Error404/Error404.view.js?var=202611161200"></script>
+<script type="text/javascript" src="../../../../../Application/Sample/Html/Apps/Error404/Error404.controller.js?var=202611161200"></script>
 <script type="text/javascript" src="../../../../../Application/Sample/Html/Apps/Error404/Error404.main.js?var=201806261721"></script>
 
 <!-- コンポーネント -->
@@ -46,7 +47,7 @@
 
 <!-- ================================================================================================================= -->
 <body>                                                                                          <!-- ▼body部 スタート -->
-<div class="container bg-secondary">                                                         <!-- ▼container スタート -->
+<div class="container-fluid bg-secondary">                                             <!-- ▼container-fluid スタート -->
 <form id="mainForm">                                                                              <!-- ▼form スタート -->
 <div class="d-flex flex-column">                                                    <!-- ▼d-flex flex-column スタート -->
 <!-- ================================================================================================================= -->
@@ -59,11 +60,13 @@
 
 
 <!-- ================================================================================================================= -->
-<div class="halu-header-btn mt-4" style="height:30px;">                              <!-- ▼halu-header-btn スタート -->
+<!-- ★フェーズ2デザイン適用（Issue #115）: 標準画面（BatchList・UserDetailMainte）と同型。本文左上の大見出し＋右端に戻るボタン -->
+<div class="halu-header-btn">                                                        <!-- ▼halu-header-btn スタート -->
 <!-- ================================================================================================================= -->
-  <div class="d-flex justify-content-center">
-    <div class="mx-1" style="position: absolute; left: 0;">
-      <button type="button" class="btn btn-info btn-sm mx-1" id="戻る" name="戻る" style="width:84px;">戻る：Esc</button>
+  <div class="d-flex justify-content-between align-items-center">
+    <div class="halu-page-title">エラー(404)</div>
+    <div class="me-2">
+      <button type="button" class="btn btn-info btn-sm halu-btn-outline" id="戻る" name="戻る" style="width:84px;">戻る：Esc</button>
     </div>
   </div>
 <!-- ================================================================================================================= -->
@@ -71,32 +74,19 @@
 <!-- ================================================================================================================= -->
 
 
-<!-- =================================================================== -->
-<form id="mainForm" class="form-horizontal" role="form"> <!-- ▼form スタート -->
-<!-- =================================================================== -->
-<div class="row">
-  <div class="col-sm-12">
-    </br>
+<!-- ================================================================================================================= -->
+<div class="halu-detail-readonly mt-3">                                         <!-- ▼halu-detail-readonly スタート -->
+<!-- ================================================================================================================= -->
+  <div class="row">
+    <div class="col-sm-12">
+      <label>指定されたプログラムは、未実装です。</label>
+      <br>
+      <label>戻るボタンを押下してください。</label>
+    </div>
   </div>
-</div>
-
-<div class="row">
-  <div class="col-sm-12">
-    <label>指定されたプログラムは、未実装です。</label>
-    <br>
-    <label>戻るボタンを押下してください。</label>
-  </div>
-</div>
-
-<div class="row">
-  <div class="col-sm-12">
-    </br>
-  </div>
-</div>
-
-<!-- =================================================================== -->
-</form>                                               <!-- ▲form エンド -->
-<!-- =================================================================== -->
+<!-- ================================================================================================================= -->
+</div>                                                                             <!-- ▲halu-detail-readonly エンド -->
+<!-- ================================================================================================================= -->
 
 <!-- ================================================================================================================= -->
 <!-- ★▼halu-page-footer -->
@@ -106,7 +96,7 @@
 <!-- ================================================================================================================= -->
 </div>                                                                                <!-- ▲d-flex flex-column エンド -->
 </form>                                                                                             <!-- ▲form エンド -->
-</div>                                                                                         <!-- ▲container エンド -->
+</div>                                                                                   <!-- ▲container-fluid エンド -->
 </body>                                                                                           <!-- ▲body部 エンド -->
 <!-- ================================================================================================================= -->
 

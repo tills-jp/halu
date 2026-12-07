@@ -27,9 +27,9 @@
     "input": {
       "multiline": "yes",
       "record": {
-        "顧客氏名": {
+        "顧客名称": {
           "value": [""],
-          "field": "顧客氏名"
+          "field": "顧客名称"
         },
         "備考": {
           "value": [""],
@@ -48,7 +48,7 @@
           "fromtype": "request",
           "fromid": "login",
           "fromio": "",
-          "fromname": "ユーザ名称"
+          "fromname": "ユーザＩＤ"
         },
         "顧客ＩＤ": {
           "value": [""],
@@ -75,9 +75,9 @@
     "input": {
       "multiline": "yes",
       "record": {
-        "顧客氏名": {
+        "顧客名称": {
           "value": [""],
-          "field": "顧客氏名"
+          "field": "顧客名称"
         },
         "備考": {
           "value": [""],
@@ -92,7 +92,7 @@
           "fromtype": "request",
           "fromid": "login",
           "fromio": "",
-          "fromname": "ユーザ名称"
+          "fromname": "ユーザＩＤ"
         },
         "更新日時": {
           "value": [""],
@@ -103,7 +103,7 @@
           "fromtype": "request",
           "fromid": "login",
           "fromio": "",
-          "fromname": "ユーザ名称"
+          "fromname": "ユーザＩＤ"
         },
         "削除": {
           "value": [""],
@@ -134,7 +134,7 @@
         "顧客ＩＤ": {
           "value": [""]
         },
-        "顧客氏名": {
+        "顧客名称": {
           "value": [""]
         },
         "備考": {

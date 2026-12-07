@@ -65,6 +65,76 @@
       return 0;
     }
     // ------------------------------------------------------
+    // 訂正時の明細削除の確認（C-067）
+    // ------------------------------------------------------
+    /**
+     * 削除チェックを入れた既存の明細行の件数を返す。
+     * 明細番号の無い行（まだ登録していない行）はチェックしても削除されないため数えない
+     * （サーバー側 setDeleteData と同じ条件）
+     * @returns {number} 削除される明細の件数
+     */
+    , get削除明細件数: function () {
+      $H.log("Model get削除明細件数 : start");
+
+      var dataSet = this.dataset.getData();
+      var detailRecord = this.appspec.getJSONChunkByIdAtRecords(dataSet, "detail")["record"];
+      var maxSize = detailRecord["削除"]["value"].length;
+      var count = 0;
+
+      for (var i = 0; i < maxSize; i++) {
+        if (detailRecord["削除"]["value"][i] != "9") continue;
+        if (detailRecord["明細番号"]["value"][i] == "") continue;
+        count++;
+      }
+
+      $H.log("Model get削除明細件数 : end count = " + count);
+      return count;
+    }
+    // ------------------------------------------------------
+    // 新規登録時の入力チェック（Issue #29）
+    // ------------------------------------------------------
+    /**
+     * 顧客が選択されているか
+     * @returns {boolean} 選択済みなら true
+     */
+    , is顧客選択済み: function () {
+      var dataSet = this.dataset.getData();
+      var headerRecord = this.appspec.getJSONChunkByIdAtRecords(dataSet, "header")["record"];
+      return headerRecord["顧客ＩＤ"]["value"][0] != "";
+    }
+    /**
+     * 明細に入力のある行数を数える（削除チェックと全項目未入力の行は数えない）
+     * @returns {number} 入力のある明細の行数
+     */
+    , get明細入力行数: function () {
+      var dataSet = this.dataset.getData();
+      var detailRecord = this.appspec.getJSONChunkByIdAtRecords(dataSet, "detail")["record"];
+      var 入力項目 = ["商品ＩＤ", "商品名称", "受注数量", "受注単価", "受注金額", "納期日", "備考"];
+      var maxSize = detailRecord["商品ＩＤ"]["value"].length;
+      var count = 0;
+
+      for (var i = 0; i < maxSize; i++) {
+        if (detailRecord["削除"]["value"][i] == "9") continue;
+        for (var j = 0; j < 入力項目.length; j++) {
+          if (detailRecord[入力項目[j]]["value"][i] != "") {
+            count++;
+            break;
+          }
+        }
+      }
+      return count;
+    }
+    /**
+     * 当日をISO形式（yyyy-mm-dd）で返す
+     * @returns {string} 当日の日付
+     */
+    , getToday: function () {
+      var d = new Date();
+      var mm = ("0" + (d.getMonth() + 1)).slice(-2);
+      var dd = ("0" + d.getDate()).slice(-2);
+      return d.getFullYear() + "-" + mm + "-" + dd;
+    }
+    // ------------------------------------------------------
     // 導出項目編集用カスタムイベント処理
     // ------------------------------------------------------
     , calc受注金額: function (arg) {
@@ -147,6 +217,20 @@
       if (responseHeader && responseHeader["record"]["合計金額"] !== undefined) {
         var headerRecord = this.appspec.getJSONChunkByIdAtRecords(dataSet, "header")["record"];
         headerRecord["合計金額"]["value"][0] = responseHeader["record"]["合計金額"]["value"][0];
+      }
+
+      // Issue #29: 新規登録の初期表示は受注日を当日にする（キーなしの照会応答で空になるため、ここで設定する）
+      // （引数 mode は通信の種別（select）のため、画面の処理モードはセッションから取得する）
+      sessionStorage.setIdName(this.appspec.sysname + "." + this.appspec.name);
+      if (sessionStorage.loadItem("処理モード") == "insert") {
+        var insertHeader = this.appspec.getJSONChunkByIdAtRecords(dataSet, "header")["record"];
+        if (insertHeader["受注日"]["value"][0] == "") {
+          insertHeader["受注日"]["value"][0] = this.getToday();
+        }
+        // Issue #30: 受注ステータスの初期値は「受注」（コード値 '1'）
+        if (insertHeader["受注ステータス"]["value"][0] == "") {
+          insertHeader["受注ステータス"]["value"][0] = "1";
+        }
       }
 
       $H.log("Model on照会OfEditResponseData(OrderDetailListMainte) : end");

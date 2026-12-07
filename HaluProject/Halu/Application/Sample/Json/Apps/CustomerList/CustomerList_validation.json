@@ -1,0 +1,48 @@
+{
+  "comment": "顧客一覧（単一テーブル） validation。C-040",
+  "html": "Sample/Json/Apps/CustomerList",
+  "records": [
+  {
+    "id": "header",
+    "multiline": "no",
+    "record": {
+      "ページライン数": {
+        "validation": ["required",
+        "integerP"],
+        "min": "1",
+        "max": "11"
+      },
+      "カレントページ": {
+        "validation": ["required",
+        "integerP"],
+        "min": "1",
+        "max": "11"
+      },
+      "検索顧客名称": {
+        "validation": ["nonrequired",
+        "free"],
+        "min": "0",
+        "max": "100"
+      },
+      "検索電話番号": {
+        "validation": ["nonrequired",
+        "free"],
+        "min": "0",
+        "max": "20"
+      },
+      "検索住所": {
+        "validation": ["nonrequired",
+        "free"],
+        "min": "0",
+        "max": "200"
+      },
+      "検索担当者名": {
+        "validation": ["nonrequired",
+        "free"],
+        "min": "0",
+        "max": "50"
+      }
+    }
+  }
+  ]
+}

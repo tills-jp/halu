@@ -5,6 +5,7 @@ import msgpackrpc
 
 from logger.halulogger                     import HaluLogger
 from halumain.haluconf                     import HaluConf
+from halurpc.batchserverconnect            import check_batchserver_connection
 from batchservermodel.batchservermainmodel import BatchServerMainModel
 
 
@@ -60,7 +61,8 @@ class BatchClient():
 
     呼び出し先：BatchServer
     実引数：sqldict
-    戻り値：result（OK・ERROR）
+    戻り値：result（OK）
+            バッチサーバーに接続できないときは ConnectionError を送出する（2026-11-10 Issue #92）
     """
 
     def __init__(self):
@@ -70,6 +72,10 @@ class BatchClient():
 
 
     def call(self, sqldict):
+        # 2026-11-10 Issue #92 notify は接続に失敗しても例外にならず、バッチサーバー停止中でも "OK" を返していたため、通知の前に接続を確認する
+        if not check_batchserver_connection(self.ipaddress, self.port):
+            raise ConnectionError(f'バッチサーバーに接続できません : {self.ipaddress}:{self.port}')
+
         client       = msgpackrpc.Client(msgpackrpc.Address(self.ipaddress, self.port), unpack_encoding='utf-8')
 
         # RPC サーバへリクエストデータを送信（レスポンスデータ 不要）

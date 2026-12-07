@@ -150,7 +150,7 @@
     , sessionStorageDetailKey: [
       {
         datasetid: "detail"
-        , dataname: ["顧客ＩＤ一覧", "顧客氏名一覧", "検索顧客ＩＤ", "検索顧客氏名"]
+        , dataname: ["顧客ＩＤ一覧", "顧客名称一覧", "検索顧客ＩＤ", "検索顧客名称"]
         , typename: ["text", "text", "text", "text"]
       }
     ]

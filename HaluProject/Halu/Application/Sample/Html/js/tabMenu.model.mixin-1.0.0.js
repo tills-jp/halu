@@ -29,7 +29,7 @@
     },
 
     /**
-     * セッションストレージからログイン情報をデータセットに設定する
+     * セッションストレージからログイン情報を取得する
      * 
      * @memberof TabMenuModelMixin
      * @param - なし
@@ -45,14 +45,6 @@
       let datetime = sessionStorage.loadItem("ログイン時刻");
       let jdate = sessionStorage.loadItem("ログイン和暦");
       let arg = { ユーザ名称: username, ログイン時刻: datetime, ログイン和暦: jdate };
-
-      // ログイン情報をログインレコードに設定する
-      let dataSet = this.dataset.getData();
-      let loginRecord = this.appspec.getJSONChunkByIdAtRecords(dataSet, "login");
-      if (loginRecord) {
-        loginRecord["record"]["ユーザＩＤ"]["value"][0] = sessionStorage.loadItem("ユーザＩＤ");
-        loginRecord["record"]["ユーザ名称"]["value"][0] = sessionStorage.loadItem("ユーザ名称");
-      }
 
       sessionStorage.setIdName(this.appspec.sysname + "." + this.appspec.name);
 

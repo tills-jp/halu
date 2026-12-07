@@ -7,19 +7,20 @@ import json
 from contextlib import asynccontextmanager
 
 from starlette.applications    import Starlette
+# 2026-11-17 Issue #36 ダウンロード送信後のファイル削除に使用
+from starlette.background      import BackgroundTask
 from starlette.middleware      import Middleware
 from starlette.middleware.cors import CORSMiddleware
 
 from starlette.responses       import JSONResponse
 from starlette.responses       import FileResponse
 from starlette.responses       import PlainTextResponse
-from starlette.routing         import Route, Mount, WebSocketRoute
+from starlette.routing         import Route, Mount
    
 from logger.halulogger         import HaluLogger
 from halumain.haluconf         import HaluConf
 
 from halurpc.appserverrpc      import AppClient
-from halurpc.rmenuappserverrpc import RmenuClient
 
 
 hconf    = HaluConf()
@@ -159,6 +160,12 @@ async def haluhtml(request):
             hlog.error(hlogname, f'haluhtml request REJECT 許可されないパスを拒否しました error_url={error_url}')
             return PlainTextResponse('Not Found', status_code=404)
 
+        # 2026-11-16 Issue #114 Error404 画面を持たないアプリでは FileResponse が送信時に例外となり 500 に
+        #                       なっていたため、無ければ 404 を返す
+        if not os.path.isfile(safe_error_url):
+            hlog.warning(hlogname, f'haluhtml request NOT FOUND 画面も Error404 画面も存在しません gamen={htmlname}')
+            return PlainTextResponse('Not Found', status_code=404)
+
         response = FileResponse(safe_error_url)
 
     # return FileResponse(f'{hconf.apppath}/{htmlname}/index.html')
@@ -178,6 +185,11 @@ async def haludownload(request):
         hlog.error(hlogname, f'haludownload request REJECT 許可されないパスを拒否しました file={fileurl}')
         return PlainTextResponse('Not Found', status_code=404)
 
+    # 2026-11-16 Issue #114 存在しないファイルは FileResponse が送信時に例外となり 500 になっていたため 404 を返す
+    if not os.path.isfile(safe_fileurl):
+        hlog.warning(hlogname, f'haludownload request NOT FOUND ファイルが存在しません file={fileurl}')
+        return PlainTextResponse('Not Found', status_code=404)
+
     if 'download' in formdata.keys():
         newname  = formdata['download']
     else:
@@ -186,7 +198,43 @@ async def haludownload(request):
     # 2026-08-05 B-010 ダウンロード名にパス区切りが混入しないよう basename 化する
     newname = os.path.basename(newname.replace('\\', '/'))
 
-    return FileResponse(safe_fileurl, media_type=filetype, filename=newname)
+    # 2026-11-17 Issue #36 クライアントが送る delete を読んでおらず、DownLoad 配下の帳票（pdf・xlsx）が残り続けていたため、
+    #                       delete が 'yes' のときは送信後に削除する（送信前に消すと送れないため BackgroundTask で予約する）
+    background = None
+    if formdata.get('delete') == 'yes':
+        background = BackgroundTask(deleteDownloadFiles, safe_fileurl)
+
+    return FileResponse(safe_fileurl, media_type=filetype, filename=newname, background=background)
+
+
+# 2026-11-17 Issue #36 追加
+def deleteDownloadFiles(filepath):
+    """
+    ダウンロードを送信し終えたファイルを削除する（haludownload の BackgroundTask から呼ばれる）
+
+    PDF の場合は、帳票サーバーが同じ場所・同じ名前で作る変換元のエクセル（.xlsx）も削除する
+    （excelcreate.py は savefile の拡張子 .xlsx を .pdf に置き換えて PDF を作る）。
+    Starlette はクライアントが途中で切断した場合も BackgroundTask を実行するため、その場合も削除される。
+    削除に失敗しても（同時に別の要求が削除した場合など）応答は送信済みのため、ログに残すだけとする。
+
+    Parameters
+    ----------
+    filepath : str
+        削除するファイルのパス（resolveSafePath で DownLoad 配下と確認済みのもの）
+    """
+    targets = [filepath]
+    root, ext = os.path.splitext(filepath)
+    if ext.lower() == '.pdf':
+        targets.append(root + '.xlsx')
+
+    for target in targets:
+        try:
+            os.remove(target)
+            hlog.debug(hlogname, f'haludownload 送信後にファイルを削除しました file={target}')
+        except FileNotFoundError:
+            pass
+        except OSError as e:
+            hlog.warning(hlogname, f'haludownload 送信後のファイル削除に失敗しました file={target} : {e}')
 
 
 async def haluupload(request):
@@ -228,45 +276,8 @@ async def haluupload(request):
 async def halulogin(request):
     pass
 
-# -----------------------------------------
-# Rmenu Application Server
-# -----------------------------------------
-async def rmenumain(request):
-    formdata    = await request.form()    
-    requestjson = formdata['data']
-    requestdict = json.loads(requestjson)
-
-    hlog.debug(hlogname, f'rmenumain request /RmenuASGI/Rmenumain data={requestdict}')
-
-
-    # アプリケーションクライアントをインスタンスし、アプリケーションサーバに接続する
-    # リクエストデータをセットしcallを実行、レスポンスデータを受け取る
-    rmenuclient  = RmenuClient()
-    responsedict = rmenuclient.call(requestdict)
-
-
-    hlog.debug(hlogname, f'rmenumain response data={responsedict}\n')
-    return JSONResponse(responsedict)
-
-
-async def rmenuhtml(request):
-    formdata = await request.form()    
-    htmlname = formdata['gamen']
-
-    hlog.debug(hlogname, f'rmenuhtml request /RmenuASGI/Rmenuhtml gamen={htmlname}')
-    return FileResponse(f'{hconf.apppath}/{htmlname}/index.html')
-
-
-async def rmenudownload(request):
-    pass
-
-
-async def rmenuupload(request):
-    pass
-
-
-async def rmenulogin(request):
-    pass
+# 2026-11-16 Issue #81 未完成のまま残っていた Rmenu 用のハンドラ（rmenumain／rmenuhtml／rmenudownload／rmenuupload／rmenulogin）を退役した
+# （接続先のサーバー実装が存在せず、利用箇所も無かった）
 
 
 # -----------------------------------------
@@ -284,6 +295,12 @@ async def appfile(request):
                                 allow_segments=['Html', 'Json'], allow_index=1)
     if safe_path is None:
         hlog.error(hlogname, f'appfile request REJECT 許可されないパスを拒否しました appfile={apppath}')
+        return PlainTextResponse('Not Found', status_code=404)
+
+    # 2026-11-16 Issue #114 存在しないファイル（ディレクトリを含む）は FileResponse が送信時に例外となり
+    #                       500 になっていたため 404 を返す
+    if not os.path.isfile(safe_path):
+        hlog.warning(hlogname, f'appfile request NOT FOUND ファイルが存在しません appfile={apppath}')
         return PlainTextResponse('Not Found', status_code=404)
 
     return FileResponse(safe_path)
@@ -305,15 +322,15 @@ async def sysfile(request):
         hlog.error(hlogname, f'sysfile request REJECT 許可されないパスを拒否しました sysfile={syspath}')
         return PlainTextResponse('Not Found', status_code=404)
 
+    # 2026-11-16 Issue #114 appfile と同様に、存在しないファイルは 404 を返す
+    if not os.path.isfile(safe_path):
+        hlog.warning(hlogname, f'sysfile request NOT FOUND ファイルが存在しません sysfile={syspath}')
+        return PlainTextResponse('Not Found', status_code=404)
+
     return FileResponse(safe_path)
 
-# -----------------------------------------
-# WebSocket EndPoint
-# -----------------------------------------
-async def websocket_endpoint(websocket):
-    await websocket.accept()
-    await websocket.send_text('Hello, websocket!')
-    await websocket.close()
+# 2026-11-16 Issue #68 固定文字列を返すだけのスタブだった WebSocket エンドポイント（/ws）を退役した
+# （対になるクライアント側の haluwebsocket.mixin も同時に削除した）
 
 
 # -----------------------------------------
@@ -338,10 +355,7 @@ middleware = [
 routes = [
     Route('/', homepage),
 
-    # -----------------------------------------
-    # WebSocket EndPoint
-    # -----------------------------------------
-    WebSocketRoute('/ws', websocket_endpoint),
+    # 2026-11-16 Issue #68 WebSocket のルート（/ws）を退役した
 
 
     # -----------------------------------------
@@ -355,28 +369,17 @@ routes = [
 
 
     # -----------------------------------------
-    # Rmenu Application Server
-    # -----------------------------------------
-    Route('/RmenuASGI/Rmenumain', rmenumain, methods=['POST']),
-    Route('/RmenuASGI/Rmenuhtml', rmenuhtml, methods=['POST']),
-    Route('/RmenuASGI/RmenuDownload', rmenudownload, methods=['POST']),
-    Route('/RmenuASGI/RmenuUpload', rmenuupload, methods=['POST']),
-    Route('/RmenuASGI/RmenuLogin', rmenulogin, methods=['POST']),
-
-
-    # -----------------------------------------
     # Halu Application & System File Request
     # -----------------------------------------
     Route('/Application/{appfile:path}', appfile),
     Route('/System/{sysfile:path}', sysfile),
     
 
-    # -----------------------------------------
-    # Rmenu Application & System File Request
-    # -----------------------------------------
-    Route('/Rmenu/Application/{appfile:path}', appfile),
-    Route('/Rmenu/System/{sysfile:path}', sysfile),
+    # 2026-11-16 Issue #81 Rmenu 用のルート（/RmenuASGI/*・/Rmenu/Application/*・/Rmenu/System/*）を退役した
 ]
 
 # 2026-07-18 on_startup=[startup] を lifespan へ変更
-app = Starlette(debug=True, routes=routes, middleware=middleware, lifespan=lifespan)
+# 2026-11-16 Issue #114 debug=True 固定では、処理されなかった例外のトレースバック（サーバー内部のパスを含む）が
+#                       応答本文に返るため、haluconf.py の debug（既定は無効）に従う。debug を持たない
+#                       旧版の haluconf.py でも起動できるよう getattr で読む
+app = Starlette(debug=getattr(hconf, 'debug', False), routes=routes, middleware=middleware, lifespan=lifespan)

@@ -41,7 +41,9 @@
     // -----------------------------------------------------------------------------------------------
     , requestInfo: [
       ["select", "on照会OfCheckRequestData", "on照会OfEditResponseData", "onErrorResponseData"]
+      , ["insert", "on登録OfCheckRequestData", "on登録OfEditResponseData", "onErrorResponseData"]
       , ["update", "on訂正OfCheckRequestData", "on訂正OfEditResponseData", "onErrorResponseData"]
+      , ["delete", "on削除OfCheckRequestData", "on削除OfEditResponseData", "onErrorResponseData"]
       // ここから追加処理
     ]
     // -----------------------------------------------------------------------------------------------
@@ -83,6 +85,8 @@
       // ここから追加処理
       // C-044: 明細行の商品選択ボタン。行が複製されるためidではなくname属性で識別する
       , ["[name='商品選択']", "click", "on商品選択"]
+      // Issue #29: 新規登録時の顧客選択（受注ヘッダ）
+      , ["#顧客選択", "click", "on顧客選択"]
     ]
     // バリデーションのイベントを定義する
     , validationEvent: [
@@ -92,6 +96,7 @@
     // その他セレクターイベントを定義する
     , selectorEvent: [
       ["[halu-ds-field='削除']", "change", "onChange削除"]
+      , ["[halu-ds-field='受注ステータス']", "change", "onChangeSelectBox"]
       // ここから追加処理
     ]
     // -----------------------------------------------------------------------------------------------
@@ -113,6 +118,8 @@
       // ここから追加処理
       // C-044: 商品選択ダイアログから戻った後の後処理（selectStorageResponseDataのafterfunctionから呼ばれる）
       , ["on商品選択後", "controller", "on商品選択後"]
+      // Issue #29: 顧客選択ダイアログから戻った後の転記
+      , ["on顧客選択後", "controller", "on顧客選択後"]
     ]
     // -----------------------------------------------------------------------------------------------
     // 画面が表示された時、最初にフォーカスを設定する項目を指定する
@@ -214,6 +221,17 @@
         , dialogstyle: "width:700px; position:fixed; inset:0; margin: auto; max-height: 80vh;"
         , dialogtype: "iframe"
       }
+      // Issue #29: 顧客選択ダイアログ（新規登録時の受注ヘッダ）
+      , {
+        requestname: "CustomerSelectionDialog"
+        , datasetid: "header"
+        , dataname: []
+        , value: []
+        , dialogid: "CustomerSelectionDialog"
+        // Issue #130: 電話番号・住所の列を収めるため 900px
+        , dialogstyle: "width:900px; position:fixed; inset:0; margin: auto; max-height: 80vh;"
+        , dialogtype: "iframe"
+      }
     ]
     // -----------------------------------------------------------------------------------------------
     // 選択画面からの引き渡しデータ定義
@@ -235,6 +253,16 @@
         , afterfunction: "on商品選択後"
         , cancelfunction: ""
       }
+      // Issue #29: 顧客選択ダイアログの選択結果。ダイアログが返せる項目名は「検索顧客ＩＤ／検索顧客名称」
+      // のため、受け口の項目へ受け取り、on顧客選択後で受注ヘッダの顧客ＩＤ・顧客名称へ転記する
+      , {
+        responsename: "OrderDetailListMainte"
+        , datasetid: "header"
+        , dataname: ["検索顧客ＩＤ", "検索顧客名称"]
+        , value: []
+        , afterfunction: "on顧客選択後"
+        , cancelfunction: ""
+      }
     ]
     // -----------------------------------------------------------------------------------------------
     // セレクトボックス定義
@@ -252,6 +280,12 @@
     // htmlname    : 選択した表示値を格納するdatasetの項目名
     // -----------------------------------------------------------------------------------------------
     , selectbox: [
+      {
+        selectorid: "受注ステータス"
+        , selectorname: ""
+        , init: { initvalue: "", inithtml: "", datasetid: "", valuename: "list_受注ステータスコード", htmlname: "list_受注ステータス名称" }
+        , change: { datasetid: "header", valuename: "受注ステータス", htmlname: "" }
+      }
     ]
     // -----------------------------------------------------------------------------------------------
     // 明細行削除チェックボックス定義

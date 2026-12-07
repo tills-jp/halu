@@ -1,0 +1,212 @@
+<!-- ***********************************************
+ * Framework Name  :  Halu
+ * (c) 2025 TILLS & Co.
+ *********************************************** -->
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>顧客詳細</title> 
+<link href="../../../../../Application/Sample/Html/css/bootstrap-5.3.0/bootstrap.min.css?var=202607031000" rel="stylesheet"/>
+<link href="../../../../../Application/Sample/Html/css/halu-custom_default.css?var=202608311200" rel="stylesheet"/>
+<link href="../../../../../Application/Sample/Html/css/project.css?var=202611181500" rel="stylesheet"/>
+<link href="../../../../../Application/Sample/Html/Apps/CustomerDetailMainte/css/program.css?var=202611121720" rel="stylesheet"/>
+<script type="text/javascript" src="../../../../../System/Html/js/halutheme-preload-1.0.0.js?var=202609081100"></script>
+
+<script type="text/javascript" src="../../../../../System/Html/js/jquery-3.7.1.min.js?var=202607111000"></script>
+<script type="text/javascript" src="../../../../../System/Html/js/jquery-ui-1.12.1/jquery-ui.min.js?var=201710041453"></script>
+<script type="text/javascript" src="../../../../../System/Html/js/jquery.ui.touch-punch/jquery.ui.touch-punch.min.js?var=201710041453"></script>
+<script type="text/javascript" src="../../../../../System/Html/js/bootstrap-5.3.0/bootstrap.bundle.min.js?var=202607031000"></script>
+<script type="text/javascript" src="../../../../../System/Html/js/template/jquery.loadTemplate-1.4.5.min.js?var=201710041453"></script>
+<script type="text/javascript" src="../../../../../System/Html/js/bignumberjs/bignumber.min.js?var=201710041453"></script>
+
+<script type="text/javascript" src="../../../../../System/Html/js/halumvc-1.0.0.js?var=201908101132"></script>
+<script type="text/javascript" src="../../../../../System/Html/js/halumodel.mixin-1.0.0.js?var=201908101132"></script>
+<script type="text/javascript" src="../../../../../System/Html/js/haluview.mixin-1.0.0.js?var=201908101132"></script>
+<script type="text/javascript" src="../../../../../System/Html/js/halucontroller.mixin-1.0.0.js?var=201908101132"></script>
+<script type="text/javascript" src="../../../../../System/Html/js/haluentertabpfkey.mixin-1.0.0.js?var=201908101132"></script>
+<script type="text/javascript" src="../../../../../System/Html/js/haluvalidation.mixin-1.0.0.js?var=201908101132"></script>
+<script type="text/javascript" src="../../../../../System/Html/js/haluappspec.mixin-1.0.0.js?var=201908101132"></script>
+<script type="text/JavaScript" src="../../../../../System/Html/js/webstorage-1.0.0.js?var=201908101132"></script>
+
+<script type="text/javascript" src="../../../../../Application/Sample/Html/js/singleRecordForm.view.mixin-1.0.0.js?var=202609240200"></script>
+<script type="text/javascript" src="../../../../../Application/Sample/Html/js/singleRecordForm.model.mixin-1.0.0.js?var=202609240200"></script>
+<script type="text/javascript" src="../../../../../Application/Sample/Html/js/singleRecordForm.controller.mixin-1.0.0.js?var=202609240200"></script>
+
+<script type="text/javascript" src="../../../../../Application/Sample/Html/Apps/CustomerDetailMainte/CustomerDetailMainte.appspec.js?var=202611121000"></script>
+<script type="text/javascript" src="../../../../../Application/Sample/Html/Apps/CustomerDetailMainte/CustomerDetailMainte.model.js?var=202611121000"></script>
+<script type="text/javascript" src="../../../../../Application/Sample/Html/Apps/CustomerDetailMainte/CustomerDetailMainte.view.js?var=202611121000"></script>
+<script type="text/javascript" src="../../../../../Application/Sample/Html/Apps/CustomerDetailMainte/CustomerDetailMainte.controller.js?var=202611121000"></script>
+<script type="text/javascript" src="../../../../../Application/Sample/Html/Apps/CustomerDetailMainte/CustomerDetailMainte.main.js?var=202611121000"></script>
+
+<!-- コンポーネント -->
+<script type="module" src="../../../../../Application/Sample/Html/SvelteComponent/build/AppComponents.js?var=202609151300"></script>
+<script type="module" src="../../../../../System/Html/SvelteComponent/build/HaluComponents.js?var=202605261144"></script>
+</head>
+
+<!-- ================================================================================================================= -->
+<body>
+<div class="container-fluid bg-secondary">
+<form id="mainForm">
+<div class="d-flex flex-column">
+<!-- ================================================================================================================= -->
+
+
+<!-- ================================================================================================================= -->
+<!-- ★▼halu-page-header -->
+<div componentID="Header" props-Title="顧客詳細"></div>
+<!-- ================================================================================================================= -->
+
+
+<!-- ================================================================================================================= -->
+<div class="halu-header-btn">
+<!-- ================================================================================================================= -->
+  <!-- 本文左上の大見出し（モード付きタイトルは singleRecordForm.view.mixin が反映）＋戻るボタン（UserDetailMainte と同じ配置） -->
+  <div class="d-flex justify-content-between align-items-center">
+    <div class="halu-page-title">顧客詳細</div>
+    <div class="me-2">
+      <button type="button" class="btn btn-info btn-sm halu-btn-outline" id="戻る" name="戻る" style="width:110px;">戻る：Esc</button>
+    </div>
+  </div>
+<!-- ================================================================================================================= -->
+</div>
+<!-- ================================================================================================================= -->
+
+
+<!-- ================================================================================================================= -->
+<div class="halu-header-input mt-4">
+<!-- ================================================================================================================= -->
+  <div class="d-flex justify-content-center">
+
+    <!-- 3セクション構成の白カードフォーム（UserDetailMainte の様式。C-040） -->
+    <div class="halu-form-card halu-card">
+
+      <div class="halu-form-section">
+        <div class="halu-form-section-title">＜基本情報＞</div>
+        <div class="halu-form-grid">
+          <div class="halu-form-item">
+            <span class="halu-form-label">顧客ＩＤ</span>
+            <input type="text" class="form-control form-control-sm text-start" halu-ds-id="header" halu-ds-field="顧客ＩＤ" disabled>
+          </div>
+          <div></div>
+          <div class="halu-form-item">
+            <span class="halu-form-label required">顧客名称</span>
+            <input type="text" class="form-control form-control-sm text-start" halu-ds-id="header" halu-ds-field="顧客名称">
+          </div>
+          <div></div>
+          <!-- 備考は顧客名称の下に、2列ぶんの横幅で置く（依頼者指示 2026-11-12） -->
+          <div class="halu-form-item halu-form-item-biko halu-form-item-wide">
+            <span class="halu-form-label">備考</span>
+            <textarea class="form-control form-control-sm text-start" halu-ds-id="header" halu-ds-field="備考"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="halu-form-section">
+        <div class="halu-form-section-title">＜顧客の連絡先＞</div>
+        <div class="halu-form-grid">
+          <div class="halu-form-item">
+            <span class="halu-form-label required">郵便番号</span>
+            <input type="text" class="form-control form-control-sm text-start" halu-ds-id="header" halu-ds-field="郵便番号">
+          </div>
+          <div></div>
+          <div class="halu-form-item halu-form-item-wide">
+            <span class="halu-form-label required">住所</span>
+            <input type="text" class="form-control form-control-sm text-start" halu-ds-id="header" halu-ds-field="住所">
+          </div>
+          <div class="halu-form-item">
+            <span class="halu-form-label required">電話番号</span>
+            <input type="text" class="form-control form-control-sm text-start" halu-ds-id="header" halu-ds-field="電話番号">
+          </div>
+          <div class="halu-form-item">
+            <span class="halu-form-label">ＦＡＸ番号</span>
+            <input type="text" class="form-control form-control-sm text-start" halu-ds-id="header" halu-ds-field="ＦＡＸ番号">
+          </div>
+          <div class="halu-form-item">
+            <span class="halu-form-label">部署名</span>
+            <input type="text" class="form-control form-control-sm text-start" halu-ds-id="header" halu-ds-field="部署名">
+          </div>
+          <div class="halu-form-item">
+            <span class="halu-form-label">担当者名</span>
+            <input type="text" class="form-control form-control-sm text-start" halu-ds-id="header" halu-ds-field="担当者名">
+          </div>
+          <div class="halu-form-item">
+            <span class="halu-form-label">メールアドレス</span>
+            <input type="text" class="form-control form-control-sm text-start" halu-ds-id="header" halu-ds-field="メールアドレス">
+          </div>
+        </div>
+      </div>
+
+      <div class="halu-form-section">
+        <div class="halu-form-section-title halu-form-section-title-with-check">
+          <span>＜納品先＞</span>
+          <!-- 「顧客住所と同じ」（C-040・REQ-003）。値は appspec の checkboxDetail（オン="1"／オフ="0"） -->
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" halu-ds-id="header" halu-ds-field="納品先同一フラグ" id="chk_納品先同一">
+            <label class="form-check-label" for="chk_納品先同一">顧客住所と同じ</label>
+          </div>
+        </div>
+        <!-- 必須マーク（*）は「顧客住所と同じ」がオフのときだけ Controller が付ける -->
+        <div class="halu-form-grid halu-ship-area">
+          <div class="halu-form-item">
+            <span class="halu-form-label">納品先名称</span>
+            <input type="text" class="form-control form-control-sm text-start" halu-ds-id="header" halu-ds-field="納品先名称">
+          </div>
+          <div class="halu-form-item">
+            <span class="halu-form-label">納品先郵便番号</span>
+            <input type="text" class="form-control form-control-sm text-start" halu-ds-id="header" halu-ds-field="納品先郵便番号">
+          </div>
+          <div class="halu-form-item halu-form-item-wide">
+            <span class="halu-form-label">納品先住所</span>
+            <input type="text" class="form-control form-control-sm text-start" halu-ds-id="header" halu-ds-field="納品先住所">
+          </div>
+          <div class="halu-form-item">
+            <span class="halu-form-label">納品先電話番号</span>
+            <input type="text" class="form-control form-control-sm text-start" halu-ds-id="header" halu-ds-field="納品先電話番号">
+          </div>
+          <div class="halu-form-item">
+            <span class="halu-form-label">納品先部署名</span>
+            <input type="text" class="form-control form-control-sm text-start" halu-ds-id="header" halu-ds-field="納品先部署名">
+          </div>
+          <div class="halu-form-item">
+            <span class="halu-form-label">納品先担当者名</span>
+            <input type="text" class="form-control form-control-sm text-start" halu-ds-id="header" halu-ds-field="納品先担当者名">
+          </div>
+        </div>
+      </div>
+
+      <!-- 実行ボタンはカード右下（モード別の表示切替はパターンが行う） -->
+      <div class="halu-form-actions">
+        <button type="button" class="btn btn-info btn-sm mx-1" id="実行" name="実行" style="width:110px;">実行：F1</button>
+      </div>
+
+    </div>
+
+  </div>
+<!-- ================================================================================================================= -->
+</div>
+<!-- ================================================================================================================= -->
+
+
+<!-- ================================================================================================================= -->
+<div class="halu-footer-dummy mt-3" style="height:40px;">
+<!-- ================================================================================================================= -->
+</div>
+<!-- ================================================================================================================= -->
+
+
+<!-- ================================================================================================================= -->
+<!-- ★▼halu-page-footer -->
+<div componentID="Footer"></div>
+<!-- ================================================================================================================= -->
+
+
+<!-- ================================================================================================================= -->
+</div>
+</form>
+</div>
+</body>
+<!-- ================================================================================================================= -->
+
+</html>

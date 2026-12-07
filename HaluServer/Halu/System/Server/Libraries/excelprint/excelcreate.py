@@ -6,7 +6,17 @@ import openpyxl
 from   openpyxl.drawing.image  import Image
 from   datetime                import datetime
 from   halumain.haluconf       import HaluConf
-from   time                    import sleep
+from   time                    import sleep, monotonic
+import signal
+
+# 2026-11-17 Issue #100 PDF変換（LibreOffice）の完了を待つ上限（秒）。変換が終われば上限を待たずに進む。
+# 実測（Docker）は 0.6秒＋1ページ約17ミリ秒（300ページで約5.6秒）。本番の nginx は proxy_read_timeout 既定の
+# 60秒で応答を打ち切るため、データ取得・xlsx作成の時間を足しても収まるよう、その半分とした。
+PDF_CONVERT_TIMEOUT = 30
+
+# 2026-11-17 Issue #100 変換プロセスの終了後、PDFが現れるのを確認する間隔（秒）
+PDF_CHECK_INTERVAL = 0.2
+
 
 class ExcelCreate():
     """
@@ -33,7 +43,9 @@ class ExcelCreate():
             self.outdir        = self.apppath + '/' + responsedict['html'].replace('Json', 'DownLoad')      + '/'
             self.savefile      = self.outdir  + self.excelinfo['savefile']
             self.pdfname       = self.excelinfo['pdfname']
-            self.soffice       = hconf.soffice + ' --headless --convert-to pdf --outdir ' + self.outdir + ' ' + self.savefile
+            # 2026-11-17 Issue #100 タイムアウト時に変換プロセスを止められるよう、シェルを介さず引数リストで起動する
+            self.soffice       = [hconf.soffice, '--headless', '--convert-to', 'pdf',
+                                  '--outdir', self.outdir, self.savefile]
 
             # テンプレートのエクセルを読み込む
             self.wb = openpyxl.load_workbook(self.templatefile, data_only=True)
@@ -78,22 +90,11 @@ class ExcelCreate():
         self.wb.save(self.savefile)
 
         # エクセルをPDFに変換する
+        # 2026-11-17 Issue #100 PDFの存在だけを見て待機を終えていたため、前回の同名PDFが残っていると変換完了前に
+        #   応答し、クライアントが前回のPDFをダウンロードしていた。旧PDFを削除してから変換し、完了を待つ
         self.excellog.debug(self.excellogname, 'ExcelCreate excelterminate エクセルをPDFに変換')
-        subprocess.Popen(self.soffice, shell=True)
-
-        # ファイル存在チェック(PDF完成または最大10秒まで待機)
         pdffile  = self.savefile.replace('.xlsx', '.pdf')
-        i = 0
-        while i < 20 :
-            exist_file = os.path.isfile(pdffile)
-            if exist_file == True:
-                #ファイルができたのでレスポンスを作成する
-                break
-            else :
-                # 0.5秒ずつ待機
-                sleep(0.5)
-                i = i + 1
-                continue
+        exist_file = self.convertpdf(pdffile)
 
         # 結果を反映する
         self.excellog.debug(self.excellogname, f'ExcelCreate excelterminate PDF変換結果 : {exist_file}')
@@ -124,7 +125,76 @@ class ExcelCreate():
 
         self.excellog.debug(self.excellogname, f'ExcelCreate excelterminate end newResponse : {newResponse}')
         return newResponse
-        
+
+    # 2026-11-17 Issue #100 追加
+    def convertpdf(self, pdffile):
+        """
+        保存したエクセル（self.savefile）を LibreOffice で PDF に変換し、今回の変換で PDF ができたかを返す
+
+        1. 前回の同名PDFを削除する（残っていると変換前のPDFを「完成」と誤判定するため）。
+           削除できない場合は、今回のPDFであることを保証できないため変換せずに False を返す
+        2. 変換プロセスの終了を待つ（上限 PDF_CONVERT_TIMEOUT 秒）。上限を超えたらプロセスを止めて False を返す
+        3. プロセス終了後、上限の残り時間内にPDF（サイズ1以上）が現れれば True を返す
+           （起動ランチャーが変換の完了前に終了する環境に備えて、終了後も少し確認を続ける）
+
+        Parameters
+        ----------
+        pdffile : str
+            変換後のPDFのパス（self.savefile の拡張子を .pdf にしたもの）
+
+        Returns
+        -------
+        bool
+            今回の変換でPDFができた場合 True
+        """
+        # 1. 前回の同名PDFを削除する
+        try:
+            os.remove(pdffile)
+            self.excellog.debug(self.excellogname, f'ExcelCreate convertpdf 前回のPDFを削除 : {pdffile}')
+        except FileNotFoundError:
+            pass
+        except OSError as e:
+            self.excellog.error(self.excellogname, f'ExcelCreate convertpdf 前回のPDFを削除できません : {pdffile} : {e}')
+            return False
+
+        # 2. 変換プロセスの終了を待つ
+        deadline = monotonic() + PDF_CONVERT_TIMEOUT
+        # POSIX では新しいプロセスグループで起動し、タイムアウト時に子プロセス（soffice.bin）ごと止める
+        posix = os.name == 'posix'
+        try:
+            proc = subprocess.Popen(self.soffice, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+                                    start_new_session=posix)
+        except OSError as e:
+            self.excellog.error(self.excellogname,
+                                f'ExcelCreate convertpdf LibreOffice を起動できません : {self.soffice} : {e}')
+            return False
+
+        try:
+            _, stderr = proc.communicate(timeout=PDF_CONVERT_TIMEOUT)
+        except subprocess.TimeoutExpired:
+            if posix:
+                os.killpg(proc.pid, signal.SIGKILL)
+            else:
+                proc.kill()
+            proc.communicate()
+            self.excellog.error(self.excellogname,
+                                f'ExcelCreate convertpdf PDF変換が {PDF_CONVERT_TIMEOUT} 秒以内に終わらないため中止しました : {pdffile}')
+            return False
+
+        if proc.returncode != 0:
+            self.excellog.error(self.excellogname,
+                                f'ExcelCreate convertpdf LibreOffice 終了コード : {proc.returncode} : '
+                                f'{stderr.decode("utf-8", "replace").strip()}')
+
+        # 3. PDFができたことを確認する
+        while True:
+            if os.path.isfile(pdffile) and os.path.getsize(pdffile) > 0:
+                return True
+            if monotonic() >= deadline:
+                self.excellog.error(self.excellogname, f'ExcelCreate convertpdf PDFが作成されませんでした : {pdffile}')
+                return False
+            sleep(PDF_CHECK_INTERVAL)
+
 
     # エクセルに先頭のシートを追加する
     def newPage(self):

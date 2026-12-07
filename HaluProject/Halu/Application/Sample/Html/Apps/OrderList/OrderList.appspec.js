@@ -104,6 +104,7 @@
     // その他セレクターイベントを定義する
     , selectorEvent: [
       // ここから追加処理
+      ["[halu-ds-field='検索受注ステータス']", "change", "onChangeSelectBox"]
     ]
     // -----------------------------------------------------------------------------------------------
     // カスタムイベント設定はイベント名・実行コンテキスト・コールバック関数の順に指定する
@@ -145,9 +146,9 @@
     , sessionStorageHeaderKey: [
       {
         datasetid: "header"
-        , dataname: ["検索顧客ＩＤ", "検索顧客氏名", "検索受注日カラ", "検索受注日マデ"]
-        , classname: ["検索顧客ＩＤ", "検索顧客氏名", "検索受注日カラ", "検索受注日マデ"]
-        , typename: ["text", "text", "text", "text"]
+        , dataname: ["検索顧客ＩＤ", "検索顧客名称", "検索受注日カラ", "検索受注日マデ", "検索受注ステータス"]
+        , classname: ["検索顧客ＩＤ", "検索顧客名称", "検索受注日カラ", "検索受注日マデ", "検索受注ステータス"]
+        , typename: ["text", "text", "text", "text", "select"]
       }
     ]
     // -----------------------------------------------------------------------------------------------
@@ -221,7 +222,8 @@
         , dataname: ["検索顧客ＩＤ"]
         , value: []
         , dialogid: "CustomerSelectionDialog"
-        , dialogstyle: "width:700px; position:fixed; inset:0; margin: auto; max-height: 80vh;"
+        // Issue #130: 電話番号・住所の列を収めるため 900px
+        , dialogstyle: "width:900px; position:fixed; inset:0; margin: auto; max-height: 80vh;"
         // dialogtype : "iframe"指定で選択ダイアログをiframe分離方式で表示する（未指定は従来方式）
         , dialogtype: "iframe"
       }
@@ -239,7 +241,7 @@
       {
         responsename: "OrderList"
         , datasetid: "header"
-        , dataname: ["検索顧客ＩＤ", "検索顧客氏名"]
+        , dataname: ["検索顧客ＩＤ", "検索顧客名称"]
         , value: []
         , afterfunction: ""
         , cancelfunction: ""
@@ -261,6 +263,12 @@
     // htmlname    : 選択した表示値を格納するdatasetの項目名
     // -----------------------------------------------------------------------------------------------
     , selectbox: [
+      {
+        selectorid: "検索受注ステータス"
+        , selectorname: ""
+        , init: { initvalue: "", inithtml: "全て", datasetid: "", valuename: "list_受注ステータスコード", htmlname: "list_受注ステータス名称" }
+        , change: { datasetid: "header", valuename: "検索受注ステータス", htmlname: "" }
+      }
     ]
     // -----------------------------------------------------------------------------------------------
     // 明細行削除チェックボックス定義

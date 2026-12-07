@@ -43,17 +43,25 @@
         "受注番号": {
           "value": [""]
         },
-        "顧客氏名": {
+        "顧客ＩＤ": {
           "value": [""],
-          "field": "cst.顧客氏名"
+          "field": "hdr.顧客ＩＤ"
+        },
+        "顧客名称": {
+          "value": [""],
+          "field": "cst.顧客名称"
         },
         "受注日": {
           "value": [""],
-          "funct": "TO_CHAR(hdr.受注日, 'YYYY/MM/DD')"
+          "funct": "TO_CHAR(hdr.受注日, 'YYYY-MM-DD')"
         },
         "合計金額": {
           "value": [""],
           "funct": "TO_CHAR(hdr.受注金額合計, 'FM999999999')"
+        },
+        "受注ステータス": {
+          "value": [""],
+          "field": "hdr.受注ステータス"
         }
       }
     }

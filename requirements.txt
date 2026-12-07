@@ -3,12 +3,12 @@
 # Python 3.11
 
 # Web server (ASGI)
-uvicorn==0.52.4
-starlette[full]==1.6.0
+uvicorn==0.54.0
+starlette[full]==1.10.0
 
 # Database
 sqlalchemy==1.4.29
-psycopg2-binary==2.9.6
+psycopg2-binary==2.9.13
 
 # RPC
 msgpack-rpc-python
@@ -16,13 +16,7 @@ msgpack-rpc-python
 # Excel / PDF file generation
 openpyxl
 
-# Data processing
-pandas
-
-# Password encryption
-bcrypt
-
-# Python typing compatibility (starlette 1.6.0 requires >=4.10.0)
+# Python typing compatibility (starlette 1.10.0 requires >=4.10.0)
 typing_extensions==4.16.0
 
 # Development tools

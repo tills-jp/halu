@@ -1,0 +1,118 @@
+{
+  "comment": "顧客詳細（単一テーブル） validation。C-040",
+  "html": "Sample/Json/Apps/CustomerDetailMainte",
+  "records": [
+    {
+      "id": "header",
+      "multiline": "no",
+      "record": {
+        "顧客名称": {
+          "validation": [
+            "required",
+            "free"
+          ],
+          "min": "1",
+          "max": "100"
+        },
+        "郵便番号": {
+          "validation": [
+            "required",
+            "free"
+          ],
+          "min": "1",
+          "max": "8"
+        },
+        "住所": {
+          "validation": [
+            "required",
+            "free"
+          ],
+          "min": "1",
+          "max": "200"
+        },
+        "電話番号": {
+          "validation": [
+            "required",
+            "free"
+          ],
+          "min": "1",
+          "max": "20"
+        },
+        "ＦＡＸ番号": {
+          "validation": [
+            "free"
+          ],
+          "min": "0",
+          "max": "20"
+        },
+        "部署名": {
+          "validation": [
+            "free"
+          ],
+          "min": "0",
+          "max": "50"
+        },
+        "担当者名": {
+          "validation": [
+            "free"
+          ],
+          "min": "0",
+          "max": "50"
+        },
+        "メールアドレス": {
+          "validation": [
+            "free"
+          ],
+          "min": "0",
+          "max": "254"
+        },
+        "納品先名称": {
+          "validation": [
+            "free"
+          ],
+          "min": "0",
+          "max": "100",
+          "comment": "「顧客住所と同じ」がオフのときは画面JS（CustomerDetailMainte.controller.js apply納品先同一）がこのvalidation・minをrequired/min1へ動的切替する（REQ-003）"
+        },
+        "納品先郵便番号": {
+          "validation": [
+            "free"
+          ],
+          "min": "0",
+          "max": "8",
+          "comment": "「顧客住所と同じ」がオフのときは画面JS（CustomerDetailMainte.controller.js apply納品先同一）がこのvalidation・minをrequired/min1へ動的切替する（REQ-003）"
+        },
+        "納品先住所": {
+          "validation": [
+            "free"
+          ],
+          "min": "0",
+          "max": "200",
+          "comment": "「顧客住所と同じ」がオフのときは画面JS（CustomerDetailMainte.controller.js apply納品先同一）がこのvalidation・minをrequired/min1へ動的切替する（REQ-003）"
+        },
+        "納品先電話番号": {
+          "validation": [
+            "free"
+          ],
+          "min": "0",
+          "max": "20",
+          "comment": "「顧客住所と同じ」がオフのときは画面JS（CustomerDetailMainte.controller.js apply納品先同一）がこのvalidation・minをrequired/min1へ動的切替する（REQ-003）"
+        },
+        "納品先部署名": {
+          "validation": [
+            "free"
+          ],
+          "min": "0",
+          "max": "50"
+        },
+        "納品先担当者名": {
+          "validation": [
+            "free"
+          ],
+          "min": "0",
+          "max": "50"
+        }
+      }
+    }
+  ]
+}

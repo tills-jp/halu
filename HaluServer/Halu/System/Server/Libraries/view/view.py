@@ -65,14 +65,21 @@ class View():
         temp_object : Class
             サーバプログラム実行用のモデルオブジェクト -> AppCache.getViewObject() の戻り値
         """
+        # 2026-11-16 Issue #77 レスポンス編集は DB 処理（コミット／ロールバック）の後に実行されるため、
+        # メソッドが 'ERROR' を返しても処理は中断しない。黙って無視せず、警告ログを残す
+
         # beforeメソッド処理
         result = self.dynamicapp.doBeforeAfterMethod('before', response_info, temp_object)
+        if result == 'ERROR':
+            self.vlog.warning(self.vlogname, f"View: before メソッドが 'ERROR' を返した（レスポンス編集では中断しない） id={response_info.get('id')} before={response_info.get('before')}")
 
         if result == 'OK':
             self.editResponseRecord(response_info['record'], response_info)
 
         # afterメソッド処理
-        self.dynamicapp.doBeforeAfterMethod('after', response_info, temp_object)
+        result = self.dynamicapp.doBeforeAfterMethod('after', response_info, temp_object)
+        if result == 'ERROR':
+            self.vlog.warning(self.vlogname, f"View: after メソッドが 'ERROR' を返した（レスポンス編集では中断しない） id={response_info.get('id')} after={response_info.get('after')}")
 
         return
 
@@ -223,7 +230,8 @@ class View():
 
         except Exception as e:
             responsedict['message']['status'] = 'ERROR'
-            responsedict['message']['msg'] = e
+            # 2026-11-16 Issue #77 例外オブジェクトのままでは応答を返せないため文字列にする（Issue #91 と同じ型）
+            responsedict['message']['msg'] = str(e)
             return responsedict
 
         finally:

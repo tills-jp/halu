@@ -10,7 +10,7 @@
 <title>受注明細一覧</title>
 <link href="../../../../../Application/Sample/Html/css/bootstrap-5.3.0/bootstrap.min.css?var=202607031000" rel="stylesheet"/>
 <link href="../../../../../Application/Sample/Html/css/halu-custom_default.css?var=202608311200" rel="stylesheet"/>
-<link href="../../../../../Application/Sample/Html/css/project.css?var=202608311400" rel="stylesheet"/>
+<link href="../../../../../Application/Sample/Html/css/project.css?var=202611181500" rel="stylesheet"/>
 <link href="../../../../../Application/Sample/Html/Apps/OrderDetailListMainte/css/program.css?var=202608301500" rel="stylesheet"/>
 <script type="text/javascript" src="../../../../../System/Html/js/halutheme-preload-1.0.0.js?var=202609081100"></script>
 
@@ -37,10 +37,11 @@
 <script type="text/javascript" src="../../../../../Application/Sample/Html/js/singleRecordForm.model.mixin-1.0.0.js?var=202609240200"></script>
 <script type="text/javascript" src="../../../../../Application/Sample/Html/js/singleRecordForm.controller.mixin-1.0.0.js?var=202609240200"></script>
 
-<script type="text/javascript" src="../../../../../Application/Sample/Html/Apps/OrderDetailListMainte/OrderDetailListMainte.appspec.js?var=202608051000"></script>
-<script type="text/javascript" src="../../../../../Application/Sample/Html/Apps/OrderDetailListMainte/OrderDetailListMainte.model.js?var=202609240200"></script>
-<script type="text/javascript" src="../../../../../Application/Sample/Html/Apps/OrderDetailListMainte/OrderDetailListMainte.view.js?var=202608051000"></script>
-<script type="text/javascript" src="../../../../../Application/Sample/Html/Apps/OrderDetailListMainte/OrderDetailListMainte.controller.js?var=202608051000"></script>
+<script type="text/javascript" src="../../../../../Application/Sample/Html/js/orderstatus-1.0.0.js?var=202611091500"></script>
+<script type="text/javascript" src="../../../../../Application/Sample/Html/Apps/OrderDetailListMainte/OrderDetailListMainte.appspec.js?var=202611131500"></script>
+<script type="text/javascript" src="../../../../../Application/Sample/Html/Apps/OrderDetailListMainte/OrderDetailListMainte.model.js?var=202611111000"></script>
+<script type="text/javascript" src="../../../../../Application/Sample/Html/Apps/OrderDetailListMainte/OrderDetailListMainte.view.js?var=202611091400"></script>
+<script type="text/javascript" src="../../../../../Application/Sample/Html/Apps/OrderDetailListMainte/OrderDetailListMainte.controller.js?var=202611131000"></script>
 <script type="text/javascript" src="../../../../../Application/Sample/Html/Apps/OrderDetailListMainte/OrderDetailListMainte.main.js?var=202108251500"></script>
 
 <!-- コンポーネント -->
@@ -97,16 +98,26 @@
             <input type="text" class="form-control form-control-sm text-start" halu-ds-id="header" halu-ds-field="受注番号" disabled tabIndex=-1>
           </div>
           <div class="halu-form-item">
-            <span class="halu-form-label">顧客氏名</span>
-            <input type="text" class="form-control form-control-sm text-start" halu-ds-id="header" halu-ds-field="顧客氏名" disabled tabIndex=-1>
+            <span class="halu-form-label">顧客名称</span>
+            <!-- Issue #29: 新規登録時は顧客選択ダイアログで選ぶ（顧客ＩＤはdatasetのみで保持）。他モードではボタンを非活性にする -->
+            <div class="d-flex gap-1">
+              <input type="text" class="form-control form-control-sm text-start" halu-ds-id="header" halu-ds-field="顧客名称" disabled tabIndex=-1>
+              <button type="button" class="btn btn-info btn-sm" id="顧客選択" name="顧客選択" style="width:90px;">顧　客</button>
+            </div>
           </div>
           <div class="halu-form-item">
             <span class="halu-form-label">受注日</span>
-            <input type="text" class="form-control form-control-sm text-start" halu-ds-id="header" halu-ds-field="受注日" disabled tabIndex=-1>
+            <!-- Issue #29: 新規登録時のみ入力可（view.set項目制御で活性化）。初期値は当日。ISO（yyyy-mm-dd）入力・表示 -->
+            <input type="date" class="form-control form-control-sm text-start" halu-ds-id="header" halu-ds-field="受注日" disabled tabIndex=-1>
           </div>
           <div class="halu-form-item">
             <span class="halu-form-label">合計金額</span>
             <input type="text" class="form-control form-control-sm text-start" halu-ds-id="header" halu-ds-field="合計金額" disabled tabIndex=-1>
+          </div>
+          <!-- Issue #30: 受注ステータス（固定選択肢。新規・訂正で変更可、照会・削除は非活性。選択肢は js/orderstatus で設定する） -->
+          <div class="halu-form-item">
+            <span class="halu-form-label">ステータス</span>
+            <select class="form-select form-select-sm" halu-ds-id="header" halu-ds-field="受注ステータス"></select>
           </div>
         </div>
       </div>

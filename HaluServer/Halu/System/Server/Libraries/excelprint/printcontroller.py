@@ -1,5 +1,7 @@
 # coding: utf-8
 
+import traceback
+
 from commons.jsonchunk import getjsonchunkbyid
 
 
@@ -84,9 +86,11 @@ class PrintController():
         except Exception as e:
             self.clog.error(self.clogname, f'PrintController exception message type    : {str(type(e))}')
             self.clog.error(self.clogname, f'PrintController exception message arg     : {str(e.args)}')
-            self.clog.error(self.clogname, f'PrintController exception message message : {e.message}')
+            # 2026-11-18 Issue #35 e.message は存在せず AttributeError で真因のログが上書きされていたため削除。
+            # requestdict が未定義のまま返そうとしていたため、traceback を残して再送出する（PrintMainController がエラー応答にする）
             self.clog.error(self.clogname, f'PrintController exception message         : {e}')
-            return requestdict
+            self.clog.error(self.clogname, f'PrintController exception traceback       : {traceback.format_exc()}')
+            raise
 
         finally:
             self.clog.debug(self.clogname, 'PrintController call end')

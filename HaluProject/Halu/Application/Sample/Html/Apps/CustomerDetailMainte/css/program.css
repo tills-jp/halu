@@ -1,0 +1,113 @@
+@charset "UTF-8";
+
+/* ===================================================================
+ * CustomerDetailMainte 画面固有のスタイル（C-040 で新設）
+ * 単票の見た目は UserDetailMainte（フェーズ2 UIデザイン適用済み。
+ * 指示書 docs/90_UI適用/design_apply_UserDetailMainte.md）の画面固有分を
+ * 踏襲する。カード・ボタン・入力欄・ラベル・2カラムグリッドの様式は
+ * project.css の共通ルールを使う。
+ * =================================================================== */
+
+/* 固定高さだと実行ボタン表示時にカードがはみ出すため、内容に追従させる（UserDetailMainte と同じ） */
+#mainForm {
+  min-height: calc(100vh - 120px);
+}
+
+/* ヘッダー中央タイトルの非表示（本文側の大見出し .halu-page-title で代替。
+   モード付きタイトルは singleRecordForm.view.mixin が反映する） */
+#ヘッダータイトル {
+  display: none;
+}
+
+/* フォームカード */
+.halu-form-card {
+  width: 100%;
+  max-width: 1020px;
+  padding: 28px 24px 24px;
+}
+
+/* セクション（＜基本情報＞／＜顧客の連絡先＞／＜納品先＞） */
+.halu-form-section {
+  margin-bottom: 28px;
+}
+
+/* セクション見出しは、項目数が多い本画面で区切りが分かるよう、共通様式（14px・500）より
+   大きく太くする（依頼者指示 2026-11-12。画面固有の調整） */
+.halu-form-section-title {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* 備考は縦長の複数行入力（UserDetailMainte と同じ） */
+.halu-form-item-biko {
+  grid-row: span 2;
+  align-items: start;
+}
+
+.halu-form-item-biko .halu-form-label {
+  margin-top: 8px;
+}
+
+.halu-form-item-biko .form-control {
+  height: 91px;
+  resize: none;
+}
+
+/* 住所・備考は2カラムをまたいで横長に入力する。入力欄の上限幅（共通の 350px）も外す */
+.halu-form-item-wide {
+  grid-column: 1 / -1;
+  grid-template-columns: 125px minmax(0, 1fr);
+}
+
+/* 横長の備考は1行ぶんの高さに収める（縦2行ぶんの確保は不要） */
+.halu-form-item-biko.halu-form-item-wide {
+  grid-row: auto;
+}
+
+/* 納品先セクション見出しの横に「顧客住所と同じ」チェックボックスを置く */
+.halu-form-section-title-with-check {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.halu-form-section-title-with-check .form-check {
+  margin-bottom: 0;
+  font-weight: normal;
+}
+
+/* 「顧客住所と同じ」がオンのときの納品先欄（入力不可であることを淡色で示す） */
+.halu-ship-area-disabled {
+  opacity: 0.55;
+}
+
+/* 実行ボタンをカード右下に配置 */
+.halu-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* 入力チェックのエラー（「必須項目」「桁数の誤り」など）。フレームワークは入力欄の親
+   （.halu-form-item。「項目名＋入力欄」の2列グリッド）の末尾へ .errorToolTip を追加するため、
+   そのままでは次の行の項目名の列へ回り込む。入力欄の列（2列目）の、入力欄のすぐ下に出し、
+   必須マークと同じ色で目立たせる。
+   画面固有の暫定対応（2026-11-12）。共通 CSS への展開は Issue #128 で行う */
+.halu-form-item .errorToolTip {
+  grid-column: 2;
+  margin-top: 2px;
+}
+
+.halu-form-item .errorMessage {
+  color: var(--halu-required-mark);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* 必須項目の後ろにアスタリスクをつける（UserDetailMainte と同じ指定。
+   色はテーマ側の --halu-required-mark） */
+.required:after {
+  color: var(--halu-required-mark);
+  content: " *";
+}

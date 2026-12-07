@@ -1,8 +1,11 @@
 # coding: utf-8
 
+import traceback
+
 from commons.jsoncache                 import JsonCache
 from commons.appcache                  import AppCache
 from batchclientmodel.batchclientmodel import BatchClientModel
+from model.mainmodel                   import makeModelErrorDict
 
 class BatchClientMainModel():
     """
@@ -66,6 +69,9 @@ class BatchClientMainModel():
 
         except Exception as e:
             self.mlog.error(self.mlogname, f'BatchClientMainModel call exception message : {e}')
+            # 2026-11-18 Issue #40 例外時に None を返していたため、status=ERROR の辞書を返す（真因は traceback で残す）
+            self.mlog.error(self.mlogname, f'BatchClientMainModel call exception traceback : {traceback.format_exc()}')
+            return makeModelErrorDict()
 
         finally:
             self.mlog.debug(self.mlogname, 'BatchClientMainModel: call end\n')

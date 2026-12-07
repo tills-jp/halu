@@ -11,15 +11,12 @@ Halu本体のライセンスは MIT License（リポジトリ直下 `LICENSE`）
 | jQuery | 3.7.1 | `HaluServer/Halu/System/Html/js/jquery-3.7.1.min.js` | MIT | OpenJS Foundation and other contributors |
 | jQuery UI | 1.12.1 | `HaluServer/Halu/System/Html/js/jquery-ui-1.12.1/` | MIT | jQuery Foundation and other contributors |
 | jQuery UI Touch Punch | 0.2.3 | `HaluServer/Halu/System/Html/js/jquery.ui.touch-punch/` | MIT（MIT／GPL v2 デュアルのうちMITを選択） | Dave Furfero |
-| jQuery UI Layout | 1.4.3 | `HaluServer/Halu/System/Html/js/uilayout/` | MIT（MIT／GPL デュアルのうちMITを選択） | Kevin Dalman |
 | jquery-template（loadTemplate） | 1.4.5 | `HaluServer/Halu/System/Html/js/template/` | MIT | jquery-template contributors（https://github.com/codepb/jquery-template） |
 | jQuery.dm-uploader | 1.0.2 | `HaluServer/Halu/System/Html/js/uploader-master/`（`LICENSE.txt` 同梱） | MIT | Daniel Morales |
-| Print.js | 同梱版（ファイル内にバージョン表記なし） | `HaluServer/Halu/System/Html/js/print/` | MIT | Crabbly（https://github.com/crabbly/Print.js） |
 | bignumber.js | 1.4.1 | `HaluServer/Halu/System/Html/js/bignumberjs/` | MIT | Michael Mclaughlin |
 | Bootstrap | 5.3.0 | `HaluServer/Halu/System/Html/js/bootstrap-5.3.0/`、各アプリ `Html/css/bootstrap-5.3.0/` | MIT | The Bootstrap Authors |
 | Glyphicons Halflings（Bootstrap 3 付属フォント） | Bootstrap 3 同梱版 | 各アプリ `Html/fonts/glyphicons-halflings-regular.*` | MIT（Bootstrap 3 の一部として） | Jan Kovařík（GLYPHICONS）／The Bootstrap Authors |
 | Svelte ランタイム（ビルド成果物に含まれる） | 5系（`package.json` 参照） | `HaluServer/Halu/System/Html/SvelteComponent/build/`、各アプリ `Html/SvelteComponent/build/` | MIT | Rich Harris and contributors |
-| IPAフォント（IPAゴシック・IPA Pゴシック・IPA明朝・IPA P明朝） | Ver.003.03 | `HaluServer/Halu/System/Server/Libraries/ipafont/`（`IPA_Font_License_Agreement_v1.0.txt` 同梱） | IPAフォントライセンス v1.0（無改変で再配布。ライセンス文書を同梱すること） | 独立行政法人情報処理推進機構（IPA） |
 
 ## 対象外（同梱していないもの）
 

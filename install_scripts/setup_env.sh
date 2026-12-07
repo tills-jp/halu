@@ -3,8 +3,15 @@
 # エラーになったらその場で止める
 set -e
 
-# 本番用リポジトリ(masterブランチ指定)
-CUR_BRANCH="master"
+# 取得するブランチ（既定は master＝最新リリース）。
+# 過去の系列を入れるときは、実行時に HALU_BRANCH で系列のブランチを指定する。
+#   例: curl -fL https://raw.githubusercontent.com/tills-jp/halu/release/2.0/install_scripts/setup_env.sh | HALU_BRANCH=release/2.0 bash
+# 指定したブランチから .env.example を取得し、配布ソースの取得元（SOURCE_ZIP_URL）も同じブランチの zip にする。
+CUR_BRANCH="${HALU_BRANCH:-master}"
+if ! [[ "$CUR_BRANCH" =~ ^[A-Za-z0-9._/-]+$ ]]; then
+    echo "HALU_BRANCH に使用できない文字が含まれています: $CUR_BRANCH"
+    exit 1
+fi
 REPO_URL="https://raw.githubusercontent.com/tills-jp/halu/$CUR_BRANCH/install_scripts"
 
 ENV_TEMP_URL="$REPO_URL/.env.example"
@@ -28,6 +35,10 @@ fi
 
 # パスワードを保存するファイルのため、他ユーザから読めないようにする
 chmod 600 "$ENV_FILE"
+
+# 取得元の .env.example がCRLFの場合（Windowsから持ち込んだファイルを使う場合など）に備えてCRを取り除く。
+# 残っていると halu_install.sh での読み込みが「$'\r': command not found」で止まる。
+sed -i 's/\r$//' "$ENV_FILE"
 
 ############################################################
 # 入力値チェック用の関数
@@ -111,6 +122,9 @@ set_env_value "DB_USERNAME" "$DB_USERNAME"
 set_env_value "DB_PASSWORD" "$DB_PASSWORD"
 set_env_value "SRV_USERNAME" "$SRV_USERNAME"
 set_env_value "SRV_PASSWORD" "$SRV_PASSWORD"
+
+# 配布ソースの取得元を、.env.example を取得したブランチの zip に合わせる
+set_env_value "SOURCE_ZIP_URL" "https://github.com/tills-jp/halu/archive/refs/heads/${CUR_BRANCH}.zip"
 
 # ファイアーウォールの設定
 set_env_value "ENABLE_FIREWALL" "$ENABLE_FIREWALL"

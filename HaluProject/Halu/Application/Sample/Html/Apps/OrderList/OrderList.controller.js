@@ -32,6 +32,19 @@
   // --------------------------------------------------------
   Controller.include({
     // ---------------------------------------
+    //     初期処理（Issue #30: 受注ステータスの検索条件の選択肢を先に設定する）
+    // ---------------------------------------
+    on初期処理: function () {
+      $H.log("Controller on初期処理(OrderList) : start");
+
+      // 次画面から戻ったときの検索条件の復元（選択値の表示）より前に、選択肢を作っておく
+      this.view.onShowSelectBox(this.appspec.selectbox[0], $H.Application.OrderStatus.getSelectRecord());
+
+      $H.Library.MultiTableListFormControllerMixin.on初期処理.call(this);
+
+      $H.log("Controller on初期処理(OrderList) : end");
+    },
+    // ---------------------------------------
     //     顧客検索  イベント処理
     // ---------------------------------------
     on顧客検索: function (event, arg) {

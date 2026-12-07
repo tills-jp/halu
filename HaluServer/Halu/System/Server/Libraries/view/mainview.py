@@ -1,8 +1,25 @@
 # coding: utf-8
 
+import traceback
+
 from commons.jsoncache import JsonCache
 from commons.appcache  import AppCache
 from view.view         import View
+
+
+# 2026-11-18 Issue #40 ビュー処理が例外で終わったときに呼び出し元へ返すエラー応答
+VIEW_ERROR_MSG = 'サーバー処理に失敗しました。サーバーログを確認してください。'
+
+
+def makeViewErrorResponse():
+    """
+    ビュー処理の例外時に返すレスポンスデータ（status=ERROR）。
+
+    tran.json が読めない等でレスポンスデータ自体を作れなかったときも、None ではなくこの辞書を返す。
+    クライアントはこの message.msg をサーバエラーダイアログに表示する。
+    """
+    return {'message': {'status': 'ERROR', 'msg': VIEW_ERROR_MSG}}
+
 
 class MainView():
     """
@@ -64,6 +81,9 @@ class MainView():
 
         except Exception as e:
             self.vlog.error(self.vlogname, f'MainView call exception message : {e}')
+            # 2026-11-18 Issue #40 例外時に None を返していたため、status=ERROR の応答を返す（真因は traceback で残す）
+            self.vlog.error(self.vlogname, f'MainView call exception traceback : {traceback.format_exc()}')
+            return makeViewErrorResponse()
 
         finally:
             self.vlog.debug(self.vlogname, 'MainView: call end\n')

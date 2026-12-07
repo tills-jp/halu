@@ -71,7 +71,7 @@ class ProductSelectionDialog_model():
         検索条件（商品コード・商品名称）を where 句の && へ置き換える
 
         いずれも部分一致（LIKE）で絞り込む。値が空の条件は句を生成しない。
-        一致方式はSampleの既定（UserListのユーザコード・ユーザ名、OrderListの顧客氏名）に合わせている。
+        一致方式はSampleの既定（UserListのユーザコード・ユーザ名、OrderListの顧客名称）に合わせている。
 
         Parameters
         ----------

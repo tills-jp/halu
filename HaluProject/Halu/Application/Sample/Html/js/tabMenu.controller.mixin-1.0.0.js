@@ -89,19 +89,6 @@
     },
 
     /**
-     * 実行処理で行う処理を追加する
-     * 
-     * @memberof TabMenuControllerMixin
-     * @param {event} event - イベント情報
-     */
-    on実行: function (event) {
-      $H.log("Controller on実行 : start");
-
-
-      $H.log("Controller on実行 : end");
-    },
-
-    /**
      * 戻る処理で行う処理を追加する
      * 
      * @memberof TabMenuControllerMixin

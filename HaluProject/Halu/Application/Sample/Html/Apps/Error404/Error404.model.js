@@ -22,8 +22,7 @@
   Model.include($H.Library.ModelMixin);
   Model.include($H.Library.HtmlTransitionMixin);
 
-  // 基本名称メンテパターンミックスインを追加する
-  Model.include($H.Library.SingleTableListFormModelMixin);
+  // 本画面は dataset を持たない静的画面のため、パターンミックスインは追加しない（Issue #3）
 
   // --------------------------------------------------------
   // パターンに含まれない処理を追加する
@@ -32,15 +31,29 @@
   Model.include({
     /**
      * 初期処理<br>
-     * 本画面はdataset（JSON定義）を持たない（appspec.dataset="no"）ため、
-     * SingleTableListFormModelMixin.initExecute（this.dataset.getData()）を
-     * 空実装で上書きする。Controller側の空実装と対にする（C-069）。
+     * 本画面はdataset（JSON定義）を持たない（appspec.dataset="no"）ため、処理なし。
+     * Controller側の空実装と対にする（C-069）。
      *
      * @memberof Model
      */
     initExecute: function () {
       $H.log("Model initExecute : start");
       $H.log("Model initExecute : end");
+    },
+
+    /**
+     * 自画面のセッションストレージをクリアする
+     *
+     * @memberof Model
+     */
+    clearセッション情報: function () {
+      $H.log("Model clearセッション情報 : start");
+
+      // セッションストレージに識別名を保存する
+      sessionStorage.setIdName(this.appspec.sysname + "." + this.appspec.name);
+      sessionStorage.deleteAll("");
+
+      $H.log("Model clearセッション情報 : end");
     }
   });
   App.Model = Model;

@@ -1,0 +1,222 @@
+{
+  "request": {
+    "comment": "明細一覧登録（子テーブル） 登録処理  リクエストデータ",
+    "html": "Sample/Json/Apps/OrderDetailListMainte",
+    "mode": "insert",
+    "prog": "no",
+    "model": "yes",
+    "message": {
+      "status": "OK",
+      "msg": ""
+    },
+    "records": [
+      {
+        "id": "login",
+        "before": "",
+        "after": "",
+        "multiline": "no",
+        "record": {
+          "ユーザＩＤ": {
+            "value": [
+              ""
+            ]
+          },
+          "ユーザ名称": {
+            "value": [
+              ""
+            ]
+          }
+        }
+      },
+      {
+        "id": "header",
+        "before": "",
+        "after": "",
+        "multiline": "no",
+        "record": {
+          "受注番号": {
+            "value": [
+              ""
+            ]
+          },
+          "顧客ＩＤ": {
+            "value": [
+              ""
+            ]
+          },
+          "受注日": {
+            "value": [
+              ""
+            ]
+          },
+          "合計金額": {
+            "value": [
+              ""
+            ]
+          },
+          "受注ステータス": {
+            "value": [
+              ""
+            ]
+          }
+        }
+      },
+      {
+        "id": "detail",
+        "before": "",
+        "after": "",
+        "multiline": "yes",
+        "record": {
+          "削除": {
+            "value": [
+              ""
+            ]
+          },
+          "明細番号": {
+            "value": [
+              ""
+            ]
+          },
+          "商品ＩＤ": {
+            "value": [
+              ""
+            ]
+          },
+          "商品名称": {
+            "value": [
+              ""
+            ]
+          },
+          "受注数量": {
+            "value": [
+              ""
+            ]
+          },
+          "受注単価": {
+            "value": [
+              ""
+            ]
+          },
+          "受注金額": {
+            "value": [
+              ""
+            ]
+          },
+          "納期日": {
+            "value": [
+              ""
+            ]
+          },
+          "備考": {
+            "value": [
+              ""
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "response": {
+    "comment": "明細一覧登録（子テーブル） 登録処理  レスポンスデータ",
+    "html": "Sample/Json/Apps/OrderDetailListMainte",
+    "mode": "insert",
+    "prog": "no",
+    "message": {
+      "status": "OK",
+      "msg": "登録処理は正常に終了しました。"
+    },
+    "records": [
+      {
+        "id": "header",
+        "before": "",
+        "after": "",
+        "multiline": "no",
+        "record": {
+          "受注番号": {
+            "value": [
+              ""
+            ]
+          },
+          "顧客ＩＤ": {
+            "value": [
+              ""
+            ]
+          },
+          "顧客名称": {
+            "value": [
+              ""
+            ]
+          },
+          "受注日": {
+            "value": [
+              ""
+            ]
+          },
+          "合計金額": {
+            "value": [
+              ""
+            ]
+          },
+          "受注ステータス": {
+            "value": [
+              ""
+            ]
+          }
+        }
+      },
+      {
+        "id": "detail",
+        "before": "",
+        "after": "",
+        "multiline": "yes",
+        "record": {
+          "削除": {
+            "value": [
+              ""
+            ]
+          },
+          "明細番号": {
+            "value": [
+              ""
+            ]
+          },
+          "商品ＩＤ": {
+            "value": [
+              ""
+            ]
+          },
+          "商品名称": {
+            "value": [
+              ""
+            ]
+          },
+          "受注数量": {
+            "value": [
+              ""
+            ]
+          },
+          "受注単価": {
+            "value": [
+              ""
+            ]
+          },
+          "受注金額": {
+            "value": [
+              ""
+            ]
+          },
+          "納期日": {
+            "value": [
+              ""
+            ]
+          },
+          "備考": {
+            "value": [
+              ""
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

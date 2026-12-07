@@ -51,11 +51,11 @@ curl -fL https://raw.githubusercontent.com/tills-jp/halu/master/install_scripts/
 詳しい手順は [Halu Wiki 環境構築](https://tills.co.jp/halu_wiki/環境構築) を参照してください。最低限必要なのは次の 4 つです。
 
 1. **Python 3.11 と依存ライブラリ** — `pip install -r requirements.txt`
-2. **データベース** — PostgreSQL に `sample` データベースを作り、同梱のバックアップをリストアする
+2. **データベース** — PostgreSQL に `sample` データベースを作り、同梱のバックアップをリストアする（`postgres` は接続に使う DB ユーザ名に読み替えてください。`--no-owner` を付けるため、テーブル等はリストアしたユーザの所有になります）
 
    ```bash
    createdb -U postgres sample
-   pg_restore -U postgres -d sample HaluProject/Halu/Application/Sample/バックアップ/sample.backup
+   pg_restore -U postgres --no-owner --no-privileges -d sample HaluProject/Halu/Application/Sample/バックアップ/sample.backup
    ```
 
 3. **設定ファイル** — `HaluServer/Halu/System/Server/Libraries/halumain/haluconf.py` の DB 接続（ホスト・ポート・ユーザー・パスワード）と LibreOffice の実行パスを環境に合わせて書き換える。同ファイルにはサーバー間の内部通信用ポートも定義されていますが、これは外部へ開けないでください

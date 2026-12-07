@@ -1,0 +1,63 @@
+{
+  "comment": "顧客詳細 削除処理（論理削除）",
+  "html": "Sample/Json/Apps/CustomerDetailMainte",
+  "dbname": "sample",
+  "mode": "delete",
+  "prog": "no",
+  "message": {
+    "status": "OK",
+    "msg": "削除処理は正常に終了しました。"
+  },
+  "sqls": [
+    {
+      "comment": "顧客マスタ 削除処理（論理削除。REQ-004）",
+      "id": "header_delete",
+      "before": "",
+      "after": "",
+      "sql": {
+        "type": "update",
+        "freesql": "",
+        "genesql": {
+          "dist": "",
+          "from": "顧客",
+          "where": "顧客ＩＤ = ?"
+        }
+      },
+      "input": {
+        "multiline": "no",
+        "record": {
+          "削除フラグ": {
+            "value": [
+              ""
+            ],
+            "funct": "'9'"
+          },
+          "更新日時": {
+            "value": [
+              ""
+            ],
+            "funct": "CURRENT_TIMESTAMP"
+          },
+          "更新ユーザ": {
+            "value": [
+              ""
+            ],
+            "fromtype": "request",
+            "fromid": "login",
+            "fromio": "",
+            "fromname": "ユーザＩＤ"
+          },
+          "顧客ＩＤ": {
+            "value": [
+              ""
+            ],
+            "fromtype": "request",
+            "fromid": "header",
+            "fromio": "",
+            "fromname": "顧客ＩＤ"
+          }
+        }
+      }
+    }
+  ]
+}

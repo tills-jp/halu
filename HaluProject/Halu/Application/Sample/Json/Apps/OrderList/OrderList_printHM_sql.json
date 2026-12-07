@@ -75,12 +75,12 @@
           "fromio": "",
           "fromname": "検索顧客ＩＤ"
         },
-        "検索顧客氏名": {
+        "検索顧客名称": {
           "value": [""],
           "fromtype": "request",
           "fromid": "header",
           "fromio": "",
-          "fromname": "検索顧客氏名"
+          "fromname": "検索顧客名称"
         },
         "検索受注日カラ": {
           "value": [""],
@@ -95,6 +95,13 @@
           "fromid": "header",
           "fromio": "",
           "fromname": "検索受注日マデ"
+        },
+        "検索受注ステータス": {
+          "value": [""],
+          "fromtype": "request",
+          "fromid": "header",
+          "fromio": "",
+          "fromname": "検索受注ステータス"
         }
       }
     }

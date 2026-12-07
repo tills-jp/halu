@@ -64,9 +64,9 @@ class BatchStartupMainController():
 
         Returns
         -------
-        responsedict : dict
-            レスポンスデータ
-            main_view.call の戻り値
+        responsedict : str
+            "OK"（バッチサーバーへ通知した） / "ERROR"（通知できなかった。2026-11-10 Issue #92）
+            呼び出し元の BatchStartup が起動結果ファイルへ書き出す
         """
         try:
             self.clog.debug(self.clogname, f'MainController: call start requestdict : {requestdict}')
@@ -85,6 +85,14 @@ class BatchStartupMainController():
                         self.clog.debug(self.clogname, f'MainController: モデルが処理した sqldict : {sqldict}')
 
 
+            # 2026-11-10 Issue #92 リクエストチェックまたは SQL が失敗したとき（sqldict が空・status が OK 以外）も
+            # バッチサーバーへ通知して "OK" を返していたため、通知せずにエラーで返す
+            if not sqldict or sqldict.get('message', {}).get('status') != 'OK':
+                w_reqmsg = requestdict.get('message')
+                w_sqlmsg = sqldict.get('message') if sqldict else None
+                self.clog.error(self.clogname, f'MainController: バッチ起動情報を作成できなかったためバッチサーバーへ通知しない request message : {w_reqmsg} sql message : {w_sqlmsg}')
+                return "ERROR"
+
             # バッチサーバにを接続する
             batchclient  = BatchClient()
             responsedict = batchclient.call(sqldict)
@@ -95,6 +103,8 @@ class BatchStartupMainController():
 
         except Exception as e:
             self.clog.error(self.clogname, f'MainController: call exception message : {e}')
+            # 2026-11-10 Issue #92 戻り値なし（起動結果ファイルが null）ではなく "ERROR" を返す（バッチサーバーに接続できないときもここを通る）
+            return "ERROR"
 
         finally:
             self.clog.debug(self.clogname, 'MainController: call end\n')

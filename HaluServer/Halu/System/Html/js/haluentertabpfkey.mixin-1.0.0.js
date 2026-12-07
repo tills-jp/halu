@@ -349,30 +349,7 @@
       $H.log("EnterTabPFKeyMixin unbindEnterTabPFKey : end");
     },
 
-    /**
-     * 実行後のフォーカス項目番号を設定する
-     * @memberof EnterTabPFKeyMixin
-     * @param {event} event - イベント情報
-     */
-    getNextFocusNo: function (event) {
-      $H.log("EnterTabPFKeyMixin getNextFocusNo : start");
-
-      // 実行後のフォーカス項目番号を設定する
-      let formno = this.appspec.enterTabPFKey["Forms"];
-      let objArray = document.forms[formno];
-      let obj = event.target;
-      let maxLength = objArray.length;
-      let objNo = 1;
-      for (let i = 0; i < maxLength; i++) {
-        if (objArray[i] == obj) {
-          objNo = i;
-          break;
-        }
-      }
-
-      $H.log("EnterTabPFKeyMixin getNextFocusNo : end");
-      return objNo;
-    },
+    // 2026-11-16 Issue #3 画面改修で使われなくなった getNextFocusNo（実行後のフォーカス項目番号を求める）を削除
 
     /**
      * ナビゲーションボタンとFキーのコールバック関数が紐づいているかチェックする

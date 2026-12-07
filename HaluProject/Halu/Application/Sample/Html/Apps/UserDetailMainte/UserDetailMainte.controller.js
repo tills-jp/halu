@@ -103,6 +103,47 @@
       $H.log("Controller on初期処理OfEditResponseData : end");
     }
 
+    // ------------------------------------------------------
+    // 削除完了後に一覧へ戻る（C-067）
+    // ------------------------------------------------------
+    /**
+     * 削除の応答を受けたら「削除完了」のフラグを立ててから、パターンの処理（画面表示と
+     * サーバ処理確認ダイアログの表示）へ委譲する。
+     * サーバ処理確認ダイアログのフック（onServerDialogAfter）は登録・訂正・削除で共通のため、
+     * どの処理の完了ダイアログかをこのフラグで見分ける
+     */
+    , on削除OfEditResponseData: function (responseData, mode) {
+      $H.log("Controller on削除OfEditResponseData(UserDetailMainte) : start");
+
+      this.is削除完了 = true;
+      $H.Library.SingleRecordFormControllerMixin.on削除OfEditResponseData.call(this, responseData, mode);
+
+      $H.log("Controller on削除OfEditResponseData(UserDetailMainte) : end");
+    }
+    /**
+     * サーバ処理確認ダイアログを閉じた後に呼ばれる（ＯＫ・×のどちらで閉じても呼ばれる）。
+     * 押したボタンは sessionStorage の "serverDialog" に入る（1=ＯＫ、0=×）。
+     * 削除完了のダイアログを「ＯＫ」で閉じたときだけ、「戻る」と同じ処理で一覧へ戻る。
+     * それ以外はパターンの既定処理（先頭項目へのフォーカス）を呼んで本画面に残る
+     */
+    , onServerDialogAfter: function () {
+      $H.log("Controller onServerDialogAfter(UserDetailMainte) : start");
+
+      var is削除完了 = this.is削除完了;
+      this.is削除完了 = false;
+
+      var yesno = sessionStorage.getItem("serverDialog");
+      if (is削除完了 && yesno == 1) {
+        this.on戻る();
+        $H.log("Controller onServerDialogAfter(UserDetailMainte) : end (一覧へ戻る)");
+        return;
+      }
+
+      $H.Library.SingleRecordFormControllerMixin.onServerDialogAfter.call(this);
+
+      $H.log("Controller onServerDialogAfter(UserDetailMainte) : end");
+    }
+
   });
   App.Controller = Controller;
 }(jQuery, Halu));

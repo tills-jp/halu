@@ -30,6 +30,23 @@
   // --------------------------------------------------------
   Model.include({
     // -------------------------------------------
+    //     照会レスポンスデータ編集処理（Issue #30: 受注ステータスのコード値を表示名称へ変換する）
+    // -------------------------------------------
+    on照会OfEditResponseData: function (responseData, mode) {
+      $H.log("Model on照会OfEditResponseData(OrderList) : start");
+
+      let dataSet = $H.Library.MultiTableListFormModelMixin.on照会OfEditResponseData.call(this, responseData, mode);
+
+      let detailRecord = this.appspec.getJSONChunkByIdAtRecords(dataSet, "detail")["record"];
+      let values = detailRecord["受注ステータス"]["value"];
+      for (let i = 0; i < values.length; i++) {
+        values[i] = $H.Application.OrderStatus.getName(values[i]);
+      }
+
+      $H.log("Model on照会OfEditResponseData(OrderList) : end");
+      return dataSet;
+    },
+    // -------------------------------------------
     //     受注一覧H  レスポンスデータ編集処理
     // -------------------------------------------
     on受注一覧HOfEditResponseData: function (responseData, mode) {

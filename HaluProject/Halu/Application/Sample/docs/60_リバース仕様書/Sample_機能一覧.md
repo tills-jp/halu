@@ -4,7 +4,7 @@
 |------|------|
 | 対象アプリ | Sample |
 | 生成ツール | 仕様書リバース出力ツール |
-| 作成日 | 2026-09-07 |
+| 作成日 | 2026-11-27 |
 | 作成者 | TILLS |
 | 更新日 | - |
 | 版数 | - |
@@ -21,22 +21,24 @@
 | 3 | BatchList | バッチ一覧 | list | 業務 | select, delete | StartMenu/受注管理 |
 | 4 | BatchOrderUploadProc | 不明 | 不明 | 不明 | - | 未分類 |
 | 5 | BatchOrderUploadStart | - | バッチ起動（画面なし） | 業務 | - | 未分類 |
-| 6 | CustomerListMainte | 顧客一覧登録 | list-mainte | 業務 | select, execute | StartMenu/マスタ |
-| 7 | CustomerSelectionDialog | 顧客選択ダイアログ | selection | 部品 | select | 未分類 |
-| 8 | Error404 | エラー(404) | エラー画面 | 共通 | - | 未分類 |
-| 9 | Login | ログイン | ログイン | 共通 | init, check | 未分類 |
-| 10 | OrderDetailListMainte | 受注明細一覧 | mainte | 業務 | select, update | 未分類 |
-| 11 | OrderList | 受注一覧 | list | 業務 | select, printH, printHM | StartMenu/受注管理 |
-| 12 | OrderListPrint | - | 帳票（画面なし） | 業務 | - | 未分類 |
-| 13 | OrderUpload | 受注データアップロード | upload | 業務 | execute, check | StartMenu/受注管理 |
-| 14 | OrderUploadErrorList | 取込エラー一覧 | list | 業務 | select | StartMenu/受注管理 |
-| 15 | ProductListMainte | 商品一覧登録 | list-mainte | 業務 | select, execute | StartMenu/マスタ |
-| 16 | ProductSelectionDialog | 商品選択ダイアログ | selection | 部品 | select | 未分類 |
-| 17 | StartMenu | メニュー(一般ユーザ用) | メニュー | 共通 | init, userinfo, term | 未分類 |
-| 18 | ThemeListMainte | システム用テーマ設定 | list-mainte | 業務 | select, execute | AdminMenu/システム |
-| 19 | ThemePersonalListMainte | 個人用テーマ設定 | list-mainte | 業務 | select, execute | StartMenu/システム |
-| 20 | UserDetailMainte | ユーザ詳細 | mainte | 業務 | select, update, delete, insert, init | 未分類 |
-| 21 | UserList | ユーザ一覧 | list | 業務 | select, init | AdminMenu/マスタ |
+| 6 | CustomerDetailMainte | 顧客詳細 | mainte | 業務 | select, update, delete, insert | 未分類 |
+| 7 | CustomerList | 顧客一覧 | list | 業務 | select | StartMenu/マスタ |
+| 8 | CustomerListMainte | 顧客一覧登録 | list-mainte | 業務 | select, execute | 未分類 |
+| 9 | CustomerSelectionDialog | 顧客選択ダイアログ | selection | 部品 | select | 未分類 |
+| 10 | Error404 | エラー(404) | エラー画面 | 共通 | - | 未分類 |
+| 11 | Login | ログイン | ログイン | 共通 | init, check | 未分類 |
+| 12 | OrderDetailListMainte | 受注明細一覧 | mainte | 業務 | select, insert, update, delete | 未分類 |
+| 13 | OrderList | 受注一覧 | list | 業務 | select, printH, printHM | StartMenu/受注管理 |
+| 14 | OrderListPrint | - | 帳票（画面なし） | 業務 | - | 未分類 |
+| 15 | OrderUpload | 受注データアップロード | upload | 業務 | execute, check | StartMenu/受注管理 |
+| 16 | OrderUploadErrorList | 取込エラー一覧 | list | 業務 | select | StartMenu/受注管理 |
+| 17 | ProductListMainte | 商品一覧登録 | list-mainte | 業務 | select, execute | StartMenu/マスタ |
+| 18 | ProductSelectionDialog | 商品選択ダイアログ | selection | 部品 | select | 未分類 |
+| 19 | StartMenu | メニュー(一般ユーザ用) | メニュー | 共通 | init, userinfo, term | 未分類 |
+| 20 | ThemeListMainte | システム用テーマ設定 | list-mainte | 業務 | select, execute | AdminMenu/システム |
+| 21 | ThemePersonalListMainte | 個人用テーマ設定 | list-mainte | 業務 | select, execute | StartMenu/システム |
+| 22 | UserDetailMainte | ユーザ詳細 | mainte | 業務 | select, update, delete, insert, init | 未分類 |
+| 23 | UserList | ユーザ一覧 | list | 業務 | select, init | AdminMenu/マスタ |
 
 ## 2. 帳票
 

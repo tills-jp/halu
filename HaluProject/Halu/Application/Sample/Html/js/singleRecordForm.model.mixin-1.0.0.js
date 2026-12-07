@@ -197,42 +197,6 @@
     },
 
     /**
-     * 次画面への引き渡しデータをチェックし、<br>
-     * 自画面のキー定義情報および次画面への引き渡しデータをセッションストレージに保存して<br>
-     * 画面遷移を行う<br>
-     * 
-     * @memberof SingleRecordFormModelMixin
-     * @param {string} nextGui - 次画面名
-     * @param {string} mode - 処理モード
-     */
-    on次画面表示: function (nextGui, mode) {
-      $H.log("Model on次画面表示 : start");
-
-      // 次画面への引き渡しデータをチェックする
-      let arg = this.checkNextStorageData();
-      if (arg["status"] != "OK") {
-        this.pubsub.publish("alertDialog", arg);
-        return;
-      }
-
-      // 自画面のセッションストレージを保存する
-      this.saveSessionStorage();
-
-      // 次画面への引き渡しデータを設定する
-      this.setNextStorageData(nextGui);
-
-      let currName = this.appspec.urlInfo[0]["app"];
-      let nextArray = currName.split("/");
-      nextArray[3] = nextGui;
-      let nextName = nextArray.join("/");
-
-      this.setTransitionData(currName.slice(0, -1));
-      this.postHtmlTransition(nextName.slice(0, -1));
-
-      $H.log("Model on次画面表示 : end");
-    },
-
-    /**
      *  データセットから照会リクエストデータを作成する
      * 
      * @memberof SingleRecordFormModelMixin

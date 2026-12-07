@@ -298,19 +298,19 @@
     
     /**
      * テーブルの削除チェックボックスをクリック後、<br>
-     * 選択されたチェックボックスのON/OFFの情報をデータセットに設定する
+     * 選択されたチェックボックスのON/OFFの情報をデータセットに設定する<br>
+     * （処理は onChangeTableCheckBox と同一のため委譲する。旧名 on削除 は
+     * 一覧照会（multiTableListForm）の削除ボタン＝画面遷移処理と同名で紛らわしかったため改名。Issue #4）
      * 
      * @memberof SingleTableListFormControllerMixin
      * @param {event} event - イベント情報
-     * @param {Object} arg  - 画面情報
      */
-    on削除: function (event, arg) {
-      $H.log("Controller on削除 : start");
+    onChange削除: function (event) {
+      $H.log("Controller onChange削除 : start");
 
-      let row = event.currentTarget.parentNode.parentNode.rowIndex;
-      let checkValue = this.model.onChangeTableCheckBox(event, row, this.appspec.checkboxDetail);
+      let checkValue = this.onChangeTableCheckBox(event);
 
-      $H.log("Controller on削除 : end");
+      $H.log("Controller onChange削除 : end");
       return checkValue;
     },
     

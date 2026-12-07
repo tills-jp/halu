@@ -1,0 +1,393 @@
+{
+  "comment": "明細一覧登録（子テーブル） 登録処理（受注の新規登録）",
+  "html": "Sample/Json/Apps/OrderDetailListMainte",
+  "dbname": "sample",
+  "mode": "insert",
+  "prog": "yes",
+  "message": {
+    "status": "OK",
+    "msg": "登録処理は正常に終了しました。"
+  },
+  "sqls": [
+    {
+      "comment": "受注番号 採番処理（受注番号シーケンスから10桁ゼロ埋めの受注番号を発行する）",
+      "id": "header_no",
+      "before": "",
+      "after": "",
+      "sql": {
+        "type": "select",
+        "freesql": [
+          "SELECT LPAD(CAST(NEXTVAL('受注番号_seq') AS character varying), 10, '0') AS 受注番号"
+        ],
+        "crud": {},
+        "genesql": {
+          "dist": "",
+          "from": "",
+          "where": "",
+          "order": ""
+        }
+      },
+      "output": {
+        "multiline": "no",
+        "record": {
+          "受注番号": {
+            "value": [
+              ""
+            ]
+          }
+        }
+      }
+    },
+    {
+      "comment": "受注ヘッダ 登録処理",
+      "id": "header_insert",
+      "before": "",
+      "after": "",
+      "sql": {
+        "type": "insert",
+        "freesql": "",
+        "genesql": {
+          "dist": "",
+          "from": "受注ヘッダ",
+          "where": "",
+          "order": ""
+        }
+      },
+      "input": {
+        "multiline": "no",
+        "record": {
+          "受注番号": {
+            "value": [
+              ""
+            ],
+            "fromtype": "sqls",
+            "fromid": "header_no",
+            "fromio": "output",
+            "fromname": "受注番号"
+          },
+          "顧客ＩＤ": {
+            "value": [
+              ""
+            ],
+            "fromtype": "request",
+            "fromid": "header",
+            "fromio": "",
+            "fromname": "顧客ＩＤ"
+          },
+          "受注日": {
+            "value": [
+              ""
+            ],
+            "fromtype": "request",
+            "fromid": "header",
+            "fromio": "",
+            "fromname": "受注日"
+          },
+          "合計金額": {
+            "value": [
+              ""
+            ],
+            "fromtype": "request",
+            "fromid": "header",
+            "fromio": "",
+            "fromname": "合計金額",
+            "field": "受注金額合計"
+          },
+          "受注ステータス": {
+            "value": [
+              ""
+            ],
+            "fromtype": "request",
+            "fromid": "header",
+            "fromio": "",
+            "fromname": "受注ステータス"
+          },
+          "登録日時": {
+            "value": [
+              ""
+            ],
+            "funct": "CURRENT_TIMESTAMP"
+          },
+          "登録ユーザ": {
+            "value": [
+              ""
+            ],
+            "fromtype": "request",
+            "fromid": "login",
+            "fromio": "",
+            "fromname": "ユーザＩＤ"
+          },
+          "更新日時": {
+            "value": [
+              ""
+            ],
+            "funct": "CURRENT_TIMESTAMP"
+          },
+          "更新ユーザ": {
+            "value": [
+              ""
+            ],
+            "fromtype": "request",
+            "fromid": "login",
+            "fromio": "",
+            "fromname": "ユーザＩＤ"
+          }
+        }
+      }
+    },
+    {
+      "comment": "受注明細 登録処理（明細番号は1から採番。入力のある行だけ登録する）",
+      "id": "detail_insert",
+      "before": "setInsertData('detail', 'detail_insert', '明細番号')",
+      "after": "",
+      "sql": {
+        "type": "insert",
+        "freesql": "",
+        "genesql": {
+          "dist": "",
+          "from": "受注明細",
+          "where": "",
+          "order": ""
+        }
+      },
+      "input": {
+        "multiline": "yes",
+        "record": {
+          "受注番号": {
+            "value": [
+              ""
+            ],
+            "fromtype": "sqls",
+            "fromid": "header_no",
+            "fromio": "output",
+            "fromname": "受注番号"
+          },
+          "明細番号": {
+            "value": [
+              ""
+            ]
+          },
+          "商品ＩＤ": {
+            "value": [
+              ""
+            ]
+          },
+          "商品名称": {
+            "value": [
+              ""
+            ]
+          },
+          "受注数量": {
+            "value": [
+              ""
+            ]
+          },
+          "受注単価": {
+            "value": [
+              ""
+            ]
+          },
+          "受注金額": {
+            "value": [
+              ""
+            ]
+          },
+          "納期日": {
+            "value": [
+              ""
+            ]
+          },
+          "備考": {
+            "value": [
+              ""
+            ]
+          },
+          "登録日時": {
+            "value": [
+              ""
+            ],
+            "funct": "CURRENT_TIMESTAMP"
+          },
+          "登録ユーザ": {
+            "value": [
+              ""
+            ],
+            "fromtype": "request",
+            "fromid": "login",
+            "fromio": "",
+            "fromname": "ユーザＩＤ"
+          },
+          "更新日時": {
+            "value": [
+              ""
+            ],
+            "funct": "CURRENT_TIMESTAMP"
+          },
+          "更新ユーザ": {
+            "value": [
+              ""
+            ],
+            "fromtype": "request",
+            "fromid": "login",
+            "fromio": "",
+            "fromname": "ユーザＩＤ"
+          }
+        }
+      }
+    },
+    {
+      "comment": "受注ヘッダ 照会処理（登録結果の再表示）",
+      "id": "header",
+      "before": "",
+      "after": "",
+      "sql": {
+        "type": "select",
+        "freesql": "",
+        "genesql": {
+          "dist": "",
+          "from": [
+            "受注ヘッダ AS hdr",
+            "LEFT OUTER JOIN 顧客 AS cst ON (hdr.顧客ＩＤ = cst.顧客ＩＤ)"
+          ],
+          "where": "hdr.受注番号 = ?",
+          "order": ""
+        }
+      },
+      "input": {
+        "multiline": "no",
+        "record": {
+          "受注番号": {
+            "value": [
+              ""
+            ],
+            "fromtype": "sqls",
+            "fromid": "header_no",
+            "fromio": "output",
+            "fromname": "受注番号"
+          }
+        }
+      },
+      "output": {
+        "multiline": "no",
+        "record": {
+          "受注番号": {
+            "value": [
+              ""
+            ]
+          },
+          "顧客ＩＤ": {
+            "value": [
+              ""
+            ],
+            "field": "hdr.顧客ＩＤ"
+          },
+          "顧客名称": {
+            "value": [
+              ""
+            ],
+            "field": "cst.顧客名称"
+          },
+          "受注日": {
+            "value": [
+              ""
+            ],
+            "funct": "TO_CHAR(hdr.受注日, 'YYYY-MM-DD')"
+          },
+          "合計金額": {
+            "value": [
+              ""
+            ],
+            "funct": "TO_CHAR(hdr.受注金額合計, 'FM999999999')"
+          },
+          "受注ステータス": {
+            "value": [
+              ""
+            ],
+            "field": "hdr.受注ステータス"
+          }
+        }
+      }
+    },
+    {
+      "comment": "受注明細 照会処理（登録結果の再表示）",
+      "id": "detail",
+      "before": "",
+      "after": "",
+      "sql": {
+        "type": "select",
+        "freesql": "",
+        "genesql": {
+          "dist": "",
+          "from": [
+            "受注明細 AS dtl"
+          ],
+          "where": "dtl.受注番号 = ?",
+          "order": "dtl.明細番号"
+        }
+      },
+      "input": {
+        "multiline": "no",
+        "record": {
+          "受注番号": {
+            "value": [
+              ""
+            ],
+            "fromtype": "sqls",
+            "fromid": "header_no",
+            "fromio": "output",
+            "fromname": "受注番号"
+          }
+        }
+      },
+      "output": {
+        "multiline": "yes",
+        "record": {
+          "明細番号": {
+            "value": [
+              ""
+            ]
+          },
+          "商品ＩＤ": {
+            "value": [
+              ""
+            ]
+          },
+          "商品名称": {
+            "value": [
+              ""
+            ]
+          },
+          "受注数量": {
+            "value": [
+              ""
+            ],
+            "funct": "TO_CHAR(dtl.受注数量, 'FM999999999')"
+          },
+          "受注単価": {
+            "value": [
+              ""
+            ],
+            "funct": "TO_CHAR(dtl.受注単価, 'FM999999999')"
+          },
+          "受注金額": {
+            "value": [
+              ""
+            ],
+            "funct": "TO_CHAR(dtl.受注金額, 'FM999999999')"
+          },
+          "納期日": {
+            "value": [
+              ""
+            ],
+            "funct": "TO_CHAR(dtl.納期日, 'YYYY-MM-DD')"
+          },
+          "備考": {
+            "value": [
+              ""
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

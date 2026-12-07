@@ -4,14 +4,14 @@
 |------|------|
 | 対象画面 | 取込エラー一覧（OrderUploadErrorList） |
 | 対象アプリ | Sample |
-| 参照設計書 | `docs/20_基本設計/OrderUploadErrorList.md` v1.0、`OrderUpload.md` v1.0、`common.md` v1.0 |
+| 参照設計書 | `docs/20_基本設計/OrderUploadErrorList.md` v1.0、`OrderUpload.md` v1.1、`common.md` v1.0 |
 | 生成元定義 | `OrderUploadErrorList_validation.json` / `OrderUploadErrorList_select_tran.json` / `OrderUploadErrorList_select_sql.json` / `OrderUploadErrorList.appspec.js` |
 | 関連C番号 | C-041（ＣＳＶ取込エラーレポート。本画面の新設）、C-075（`docs/変更管理台帳.md`。O06＝明細行クリックでTypeErrorが発生しハイライトに到達しないバグの是正。2026-09-25起票・検証中） |
 | テストデータ | `docs/30_テスト仕様/テストデータ/order_upload_format_error.csv`（形式エラー7件＋マスタ未登録1件＝計8件を発生させる）、`order_upload_error.csv`（マスタ未登録3件）、`order_upload_ok.csv`（エラー0件） |
 | 作成日 | 2026-10-05 |
 | 作成者 | TILLS |
-| 更新日 | - |
-| 版数 | 1.0 |
+| 更新日 | 2026-11-11 |
+| 版数 | 1.1 |
 
 ## 1. テストID体系と網羅基準
 
@@ -112,3 +112,4 @@
 | 版数 | 日付 | 変更内容 | 作成/改訂者 | 備考 |
 |------|------|----------|------------|------|
 | 1.0 | 2026-10-05 | 初版（公開初版。開発中の改訂経緯は開発リポジトリで管理） | AI（依頼者確認） |  |
+| 1.1 | 2026-11-11 | 参照設計書の OrderUpload.md の版数を v1.1（2026-11-09 改訂）へ更新（ケースの追加・変更なし） | AI（依頼者確認） |  |

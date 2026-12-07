@@ -1,0 +1,109 @@
+{
+  "comment": "顧客一覧（単一テーブル） 照会処理。C-040",
+  "html": "Sample/Json/Apps/CustomerList",
+  "dbname": "sample",
+  "mode": "select",
+  "prog": "yes",
+  "message": {
+    "status": "OK",
+    "msg": "照会処理は正常に終了しました。"
+  },
+  "sqls": [
+    {
+      "comment": "トータル件数",
+      "id": "total_count",
+      "before": "setSql_CustomerList('header', 'total_count', 'genesql')",
+      "after": "",
+      "sql": {
+        "type": "select",
+        "freesql": "",
+        "genesql": {
+          "dist": "",
+          "from": "顧客",
+          "where": "削除フラグ = '0' &&",
+          "order": ""
+        }
+      },
+      "input": {
+        "multiline": "no",
+        "record": {
+        }
+      },
+      "output": {
+        "multiline": "no",
+        "record": {
+          "トータル件数": {
+            "value": [""],
+            "funct": "COUNT(*)"
+          }
+        }
+      }
+    },
+    {
+      "comment": "顧客一覧 照会処理",
+      "id": "detail",
+      "before":
+        [
+          "setSql_CustomerList('header', 'detail', 'genesql')"
+          ,"getOffsetLineOfCustomerList('header','detail')"
+        ],
+      "after": "",
+      "sql": {
+        "type": "select",
+        "freesql": "",
+        "genesql": {
+          "dist": "",
+          "from": "顧客",
+          "where": "削除フラグ = '0' &&",
+          "order": "顧客ＩＤ",
+          "limit": "? OFFSET ?"
+        }
+      },
+      "input": {
+        "multiline": "no",
+        "record": {
+          "ページライン数": {
+            "value": [""],
+            "field": "フィールド名",
+            "fromtype": "request",
+            "fromid": "header",
+            "fromio": "",
+            "fromname": "ページライン数"
+          },
+          "オフセットライン数": {
+            "value": [""]
+          }
+        }
+      },
+      "output": {
+        "multiline": "yes",
+        "record": {
+          "顧客ＩＤ": {
+            "value": [""],
+            "field": "顧客ＩＤ"
+          },
+          "顧客名称": {
+            "value": [""],
+            "field": "顧客名称"
+          },
+          "住所": {
+            "value": [""],
+            "field": "住所"
+          },
+          "電話番号": {
+            "value": [""],
+            "field": "電話番号"
+          },
+          "担当者名": {
+            "value": [""],
+            "field": "担当者名"
+          },
+          "納品先": {
+            "value": [""],
+            "funct": "CASE WHEN 納品先同一フラグ = '1' THEN '同じ' ELSE '別' END"
+          }
+        }
+      }
+    }
+  ]
+}

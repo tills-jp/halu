@@ -1,8 +1,25 @@
 # coding: utf-8
 
+import traceback
+
 from commons.jsoncache import JsonCache
 from commons.appcache  import AppCache
 from model.model       import Model
+
+
+# 2026-11-18 Issue #40 モデル処理が例外で終わったときに呼び出し元へ返すエラー応答
+MODEL_ERROR_MSG = 'サーバー処理に失敗しました。サーバーログを確認してください。'
+
+
+def makeModelErrorDict():
+    """
+    モデル処理の例外時に返す SQLデータ（status=ERROR）。
+
+    sql.json が読めない等で sqldict 自体を作れなかったときも、None ではなくこの辞書を返す。
+    呼び出し元が sqldict['sqls'] をループしても落ちないよう、空の 'sqls' を持たせる。
+    """
+    return {'message': {'status': 'ERROR', 'msg': MODEL_ERROR_MSG}, 'sqls': []}
+
 
 class MainModel():
     """
@@ -66,6 +83,9 @@ class MainModel():
 
         except Exception as e:
             self.mlog.error(self.mlogname, f'MainModel call exception message : {e}')
+            # 2026-11-18 Issue #40 例外時に None を返していたため、status=ERROR の辞書を返す（真因は traceback で残す）
+            self.mlog.error(self.mlogname, f'MainModel call exception traceback : {traceback.format_exc()}')
+            return makeModelErrorDict()
 
         finally:
             self.mlog.debug(self.mlogname, 'MainModel: call end\n')

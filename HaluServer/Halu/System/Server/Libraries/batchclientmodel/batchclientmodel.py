@@ -58,8 +58,12 @@ class BatchClientModel():
                 self.editSqlInputData(sql_info, sqldict)
 
                 # beforeメソッド処理
-                result = self.dynamicapp.doBeforeAfterMethod('before', sql_info, temp_object)
+                # 2026-11-16 Issue #77 メソッドが 'ERROR' を返したら status を 'ERROR' にする（message を渡す）
+                # status が 'OK' のままだと、SQL の繰り返しは止まるがコミットされていた
+                result = self.dynamicapp.doBeforeAfterMethod('before', sql_info, temp_object, sqldict['message'])
                 if result in('ERROR', 'ALLPASS'):
+                    if result == 'ERROR':
+                        self.mlog.error(self.mlogname, f"BatchClientModel fromRequestToSql before メソッドが 'ERROR' を返したため処理を中断する id={sql_info.get('id')} before={sql_info.get('before')}")
                     return
 
                 # SQLの実行
@@ -69,8 +73,11 @@ class BatchClientModel():
                         return
 
                 # afterメソッド処理
-                result = self.dynamicapp.doBeforeAfterMethod('after', sql_info, temp_object)
+                # 2026-11-16 Issue #77 before と同じく message を渡す
+                result = self.dynamicapp.doBeforeAfterMethod('after', sql_info, temp_object, sqldict['message'])
                 if result in('ERROR', 'ALLPASS'):
+                    if result == 'ERROR':
+                        self.mlog.error(self.mlogname, f"BatchClientModel fromRequestToSql after メソッドが 'ERROR' を返したため処理を中断する id={sql_info.get('id')} after={sql_info.get('after')}")
                     return
 
         except Exception as e:
@@ -220,7 +227,8 @@ class BatchClientModel():
         except Exception as e:
             self.mlog.error(self.mlogname, f'BatchClientModel call exception message : {e}')
             sqldict['message']['status'] = 'ERROR'
-            sqldict['message']['msg'] = e
+            # 2026-11-16 Issue #77 例外オブジェクトのままでは応答を返せないため文字列にする（Issue #91 と同じ型）
+            sqldict['message']['msg'] = str(e)
             return sqldict
 
         finally:

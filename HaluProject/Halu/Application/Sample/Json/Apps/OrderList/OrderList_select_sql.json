@@ -64,7 +64,7 @@
          ,"LEFT OUTER JOIN 受注明細 AS dtl ON (hdr.受注番号 = dtl.受注番号)"
          ,"LEFT OUTER JOIN 顧客 AS cst ON (hdr.顧客ＩＤ = cst.顧客ＩＤ)"
         ],
-        "where": "true && GROUP BY hdr.受注番号, cst.顧客氏名, hdr.受注日",
+        "where": "true && GROUP BY hdr.受注番号, cst.顧客名称, hdr.受注日, hdr.受注ステータス",
         "order": "hdr.受注番号, hdr.受注日",
         "limit": "? OFFSET ?"
       }
@@ -92,9 +92,9 @@
           "field": "受注番号",
           "table": "hdr"
         },
-        "顧客氏名": {
+        "顧客名称": {
           "value": [""],
-          "field": "顧客氏名",
+          "field": "顧客名称",
           "table": "cst"
         },
         "受注日": {
@@ -108,6 +108,11 @@
         "明細数": {
           "value": [""],
           "funct": "COUNT(dtl.明細番号)"
+        },
+        "受注ステータス": {
+          "value": [""],
+          "field": "受注ステータス",
+          "table": "hdr"
         }
       }
     }

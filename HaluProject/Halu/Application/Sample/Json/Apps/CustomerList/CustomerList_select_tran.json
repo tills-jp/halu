@@ -1,0 +1,116 @@
+{
+  "request": {
+    "comment": "顧客一覧（単一テーブル） 照会処理 リクエストデータ。C-040",
+    "html" : "Sample/Json/Apps/CustomerList",
+    "mode": "select",
+    "prog": "no",
+    "model": "yes",
+    "message": {
+      "status": "OK",
+      "msg": ""
+    },
+    "records": [
+      {
+        "id": "header",
+        "before": "",
+        "after": "",
+        "multiline": "no",
+        "record": {
+          "検索顧客名称": {
+            "value": [""]
+          },
+          "検索電話番号": {
+            "value": [""]
+          },
+          "検索住所": {
+            "value": [""]
+          },
+          "検索担当者名": {
+            "value": [""]
+          },
+          "検索連絡先未登録": {
+            "value": [""]
+          },
+          "ページライン数": {
+            "value": [""]
+          },
+          "カレントページ": {
+            "value": [""]
+          }
+        }
+      }
+    ]
+  },
+  "response": {
+    "comment": "顧客一覧（単一テーブル） 照会処理 レスポンスデータ",
+    "html" : "Sample/Json/Apps/CustomerList",
+    "mode": "select",
+    "prog": "yes",
+    "message": {
+      "status": "OK",
+      "msg": "照会処理は正常に終了しました。"
+    },
+    "records": [
+    {
+      "comment": "顧客情報",
+      "id": "detail",
+      "before": "",
+      "after": "",
+      "multiline": "yes",
+      "record": {
+        "顧客ＩＤ": {
+          "value": [""]
+        },
+        "顧客名称": {
+          "value": [""]
+        },
+        "住所": {
+          "value": [""]
+        },
+        "電話番号": {
+          "value": [""]
+        },
+        "担当者名": {
+          "value": [""]
+        },
+        "納品先": {
+          "value": [""]
+        }
+      }
+    },
+    {
+      "comment": "テーブルページング情報",
+      "id": "header",
+      "before": "",
+      "after": "getMaxPageCountOfCustomerList('header')",
+      "multiline": "no",
+      "record": {
+        "ページライン数": {
+          "value": [""],
+          "fromtype": "request",
+          "fromid": "header",
+          "fromio": "",
+          "fromname": "ページライン数"
+        },
+        "カレントページ": {
+          "value": ["1"],
+          "fromtype": "request",
+          "fromid": "header",
+          "fromio": "",
+          "fromname": "カレントページ"
+        },
+        "最大ページ": {
+          "value": [""]
+        },
+        "トータル件数": {
+          "value": [""],
+          "fromtype": "sqls",
+          "fromid": "total_count",
+          "fromio": "output",
+          "fromname": "トータル件数"
+        }
+      }
+    }
+    ]
+  }
+}

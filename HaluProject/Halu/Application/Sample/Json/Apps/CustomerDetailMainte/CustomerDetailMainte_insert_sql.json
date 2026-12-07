@@ -1,0 +1,358 @@
+{
+  "comment": "顧客詳細 登録処理",
+  "html": "Sample/Json/Apps/CustomerDetailMainte",
+  "dbname": "sample",
+  "mode": "insert",
+  "prog": "no",
+  "message": {
+    "status": "OK",
+    "msg": "登録処理は正常に終了しました。"
+  },
+  "sqls": [
+    {
+      "comment": "顧客マスタ 登録処理",
+      "id": "insert",
+      "before": "",
+      "after": "",
+      "sql": {
+        "type": "insert",
+        "freesql": "",
+        "genesql": {
+          "dist": "",
+          "from": "顧客",
+          "where": ""
+        }
+      },
+      "input": {
+        "multiline": "no",
+        "record": {
+          "顧客ＩＤ": {
+            "value": [
+              ""
+            ],
+            "funct": "nextval('顧客_顧客ＩＤ_seq')"
+          },
+          "顧客名称": {
+            "value": [
+              ""
+            ],
+            "fromtype": "request",
+            "fromid": "header",
+            "fromio": "",
+            "fromname": "顧客名称"
+          },
+          "備考": {
+            "value": [
+              ""
+            ],
+            "fromtype": "request",
+            "fromid": "header",
+            "fromio": "",
+            "fromname": "備考"
+          },
+          "郵便番号": {
+            "value": [
+              ""
+            ],
+            "fromtype": "request",
+            "fromid": "header",
+            "fromio": "",
+            "fromname": "郵便番号"
+          },
+          "住所": {
+            "value": [
+              ""
+            ],
+            "fromtype": "request",
+            "fromid": "header",
+            "fromio": "",
+            "fromname": "住所"
+          },
+          "電話番号": {
+            "value": [
+              ""
+            ],
+            "fromtype": "request",
+            "fromid": "header",
+            "fromio": "",
+            "fromname": "電話番号"
+          },
+          "ＦＡＸ番号": {
+            "value": [
+              ""
+            ],
+            "fromtype": "request",
+            "fromid": "header",
+            "fromio": "",
+            "fromname": "ＦＡＸ番号"
+          },
+          "部署名": {
+            "value": [
+              ""
+            ],
+            "fromtype": "request",
+            "fromid": "header",
+            "fromio": "",
+            "fromname": "部署名"
+          },
+          "担当者名": {
+            "value": [
+              ""
+            ],
+            "fromtype": "request",
+            "fromid": "header",
+            "fromio": "",
+            "fromname": "担当者名"
+          },
+          "メールアドレス": {
+            "value": [
+              ""
+            ],
+            "fromtype": "request",
+            "fromid": "header",
+            "fromio": "",
+            "fromname": "メールアドレス"
+          },
+          "納品先同一フラグ": {
+            "value": [
+              ""
+            ],
+            "fromtype": "request",
+            "fromid": "header",
+            "fromio": "",
+            "fromname": "納品先同一フラグ"
+          },
+          "納品先名称": {
+            "value": [
+              ""
+            ],
+            "fromtype": "request",
+            "fromid": "header",
+            "fromio": "",
+            "fromname": "納品先名称"
+          },
+          "納品先郵便番号": {
+            "value": [
+              ""
+            ],
+            "fromtype": "request",
+            "fromid": "header",
+            "fromio": "",
+            "fromname": "納品先郵便番号"
+          },
+          "納品先住所": {
+            "value": [
+              ""
+            ],
+            "fromtype": "request",
+            "fromid": "header",
+            "fromio": "",
+            "fromname": "納品先住所"
+          },
+          "納品先電話番号": {
+            "value": [
+              ""
+            ],
+            "fromtype": "request",
+            "fromid": "header",
+            "fromio": "",
+            "fromname": "納品先電話番号"
+          },
+          "納品先部署名": {
+            "value": [
+              ""
+            ],
+            "fromtype": "request",
+            "fromid": "header",
+            "fromio": "",
+            "fromname": "納品先部署名"
+          },
+          "納品先担当者名": {
+            "value": [
+              ""
+            ],
+            "fromtype": "request",
+            "fromid": "header",
+            "fromio": "",
+            "fromname": "納品先担当者名"
+          },
+          "登録日時": {
+            "value": [
+              ""
+            ],
+            "funct": "CURRENT_TIMESTAMP"
+          },
+          "登録ユーザ": {
+            "value": [
+              ""
+            ],
+            "fromtype": "request",
+            "fromid": "login",
+            "fromio": "",
+            "fromname": "ユーザＩＤ"
+          },
+          "更新日時": {
+            "value": [
+              ""
+            ],
+            "funct": "CURRENT_TIMESTAMP"
+          },
+          "更新ユーザ": {
+            "value": [
+              ""
+            ],
+            "fromtype": "request",
+            "fromid": "login",
+            "fromio": "",
+            "fromname": "ユーザＩＤ"
+          }
+        }
+      }
+    },
+    {
+      "comment": "登録した顧客ＩＤを取得する",
+      "id": "header_key",
+      "before": "",
+      "after": "",
+      "sql": {
+        "type": "select",
+        "freesql": "SELECT currval('顧客_顧客ＩＤ_seq') AS 顧客ＩＤ",
+        "crud": {
+          "顧客": "R"
+        },
+        "genesql": ""
+      },
+      "output": {
+        "multiline": "no",
+        "record": {
+          "顧客ＩＤ": {
+            "value": [
+              ""
+            ]
+          }
+        }
+      }
+    },
+    {
+      "comment": "顧客マスタ 照会処理（登録結果の再表示）",
+      "id": "header",
+      "before": "",
+      "after": "",
+      "sql": {
+        "type": "select",
+        "freesql": "",
+        "genesql": {
+          "dist": "",
+          "from": "顧客",
+          "where": "顧客ＩＤ = ? AND 削除フラグ = '0'",
+          "order": ""
+        }
+      },
+      "input": {
+        "multiline": "no",
+        "record": {
+          "顧客ＩＤ": {
+            "value": [
+              ""
+            ],
+            "field": "顧客ＩＤ",
+            "fromtype": "sql",
+            "fromid": "header_key",
+            "fromio": "output",
+            "fromname": "顧客ＩＤ"
+          }
+        }
+      },
+      "output": {
+        "multiline": "no",
+        "record": {
+          "顧客ＩＤ": {
+            "value": [
+              ""
+            ]
+          },
+          "顧客名称": {
+            "value": [
+              ""
+            ]
+          },
+          "備考": {
+            "value": [
+              ""
+            ]
+          },
+          "郵便番号": {
+            "value": [
+              ""
+            ]
+          },
+          "住所": {
+            "value": [
+              ""
+            ]
+          },
+          "電話番号": {
+            "value": [
+              ""
+            ]
+          },
+          "ＦＡＸ番号": {
+            "value": [
+              ""
+            ]
+          },
+          "部署名": {
+            "value": [
+              ""
+            ]
+          },
+          "担当者名": {
+            "value": [
+              ""
+            ]
+          },
+          "メールアドレス": {
+            "value": [
+              ""
+            ]
+          },
+          "納品先同一フラグ": {
+            "value": [
+              ""
+            ]
+          },
+          "納品先名称": {
+            "value": [
+              ""
+            ]
+          },
+          "納品先郵便番号": {
+            "value": [
+              ""
+            ]
+          },
+          "納品先住所": {
+            "value": [
+              ""
+            ]
+          },
+          "納品先電話番号": {
+            "value": [
+              ""
+            ]
+          },
+          "納品先部署名": {
+            "value": [
+              ""
+            ]
+          },
+          "納品先担当者名": {
+            "value": [
+              ""
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

@@ -5,7 +5,11 @@ class DynamicApp():
     """
     before after メソッドを動的に実行する。
     """
-    def doBeforeAfterMethod(self, method_type, record_info, temp_object):
+
+    # 2026-11-16 Issue #77 フックが 'ERROR' を返しただけでメッセージを入れていないときに画面へ返す文言
+    HOOK_ERROR_MSG = '処理を中断しました。サーバーログを確認してください。'
+
+    def doBeforeAfterMethod(self, method_type, record_info, temp_object, message=None):
         """
         json に指定されているbefore/ after メソッドを実行する。
 
@@ -17,12 +21,19 @@ class DynamicApp():
             requestdict['records']/ sqldict['sqls']/ responsedict['records']
         temp_object : object
             メソッド実行オブジェクト。AppCache クラスでインスタンスされる。
+        message : dict
+            requestdict['message']/ sqldict['message']（省略可）
+            渡すと、メソッドが 'ERROR' を返したとき status を 'ERROR' にする（2026-11-16 Issue #77）
+            省略した呼び出し（レスポンス編集・帳票）は従来どおり戻り値を返すだけ
 
         Returns
         -------
         result : str
             メソッド実行結果('OK'/ 'ERROR')
         """
+        # 2026-11-16 Issue #77 メソッドが自分でメッセージを入れたかどうかを判定するため、実行前の文言を控える
+        msg_before = message.get('msg') if message is not None else None
+
         # before after メソッドが指定されているかチェック
         # 指定がない場合はリターン
         if method_type not in record_info:
@@ -46,7 +57,34 @@ class DynamicApp():
                 if result != 'OK':
                     break
 
+        # 2026-11-16 Issue #77 'ERROR' を返しても status が 'OK' のままだと、処理が続行されコミットされていた
+        if result == 'ERROR' and message is not None:
+            self.setHookErrorStatus(message, msg_before)
+
         return result
+
+
+    def setHookErrorStatus(self, message, msg_before):
+        """
+        メソッドが 'ERROR' を返したとき、message の status を 'ERROR' にする（2026-11-16 Issue #77）
+
+        メソッドが自分で status を 'ERROR' にしている場合は何も変えない。
+        status が 'ERROR' になっていない場合は 'ERROR' にし、メソッドがメッセージを入れていなければ
+        （msg が実行前と同じなら）既定の文言を入れる。メソッドが入れたメッセージは残す。
+
+        Parameters
+        ----------
+        message : dict
+            requestdict['message']/ sqldict['message']
+        msg_before : str
+            メソッド実行前の message['msg']
+        """
+        if message.get('status') == 'ERROR':
+            return
+
+        message['status'] = 'ERROR'
+        if message.get('msg') == msg_before:
+            message['msg'] = self.HOOK_ERROR_MSG
 
 
     def splitMethodStr(self, method_str):

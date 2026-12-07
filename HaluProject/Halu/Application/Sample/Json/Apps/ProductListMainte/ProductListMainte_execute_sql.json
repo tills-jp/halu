@@ -56,7 +56,7 @@
           "fromtype": "request",
           "fromid": "login",
           "fromio": "",
-          "fromname": "ユーザ名称"
+          "fromname": "ユーザＩＤ"
         },
         "商品ＩＤ": {
           "value": [""],
@@ -108,7 +108,7 @@
           "fromtype": "request",
           "fromid": "login",
           "fromio": "",
-          "fromname": "ユーザ名称"
+          "fromname": "ユーザＩＤ"
         },
         "更新日時": {
           "value": [""],
@@ -119,7 +119,7 @@
           "fromtype": "request",
           "fromid": "login",
           "fromio": "",
-          "fromname": "ユーザ名称"
+          "fromname": "ユーザＩＤ"
         },
         "削除": {
           "value": [""],

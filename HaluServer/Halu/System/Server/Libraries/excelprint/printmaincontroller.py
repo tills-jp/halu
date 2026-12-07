@@ -78,6 +78,9 @@ class PrintMainController():
             self.clog.debug(self.clogname, f'PrintMainController: call start printdict : {sqldict}')
     
             # プリントパラメータ情報とプリントキー情報を取得する
+            # 2026-11-18 Issue #35 無いときに NameError で落ちていたため、未取得を None で判定できるようにする
+            keyrecord = None
+            param_info = None
             for sql_info in sqldict['sqls']:
                 if sql_info['id'] == 'printKey':
                     if sql_info["output"]:
@@ -91,12 +94,24 @@ class PrintMainController():
                     continue
 
 
+            # 2026-11-18 Issue #35 printKey／printParam が無いときは原因をログに出してエラー応答を返す
+            if keyrecord is None or param_info is None:
+                missing = [name for name, info in (('printKey', keyrecord), ('printParam', param_info)) if info is None]
+                self.clog.error(self.clogname, f'PrintMainController: {"・".join(missing)} が SQLデータに無いため帳票を作らない'
+                                               '（sql.json の帳票モードに定義があるか確認する）')
+                return makePrintErrorResponse()
+
             # プリントキー情報の行数を取得する
             maxsize        = 0
             for value in keyrecord.values():
                 tempsize = len(value['value'])
                 if tempsize > maxsize:
                     maxsize = tempsize
+
+            # 2026-11-18 Issue #35 行数0（printKey に項目が無い・値が空）のときは原因をログに出してエラー応答を返す
+            if maxsize == 0:
+                self.clog.error(self.clogname, f'PrintMainController: printKey の行数が0のため帳票を作らない keyrecord : {keyrecord}')
+                return makePrintErrorResponse()
     
     
             # 取得したキーの行数回 繰り返す
@@ -119,11 +134,23 @@ class PrintMainController():
                 # メインモデルのcallを実行し、SQLデータを取得する
                 printsqldict = self.main_model.call(requestdict)
                 self.clog.debug(self.clogname, f'PrintMainController: モデルが作成した sqldict : {printsqldict}')
+
+                # 2026-11-18 Issue #35 モデルがエラーのときは Excel を作らずに止め、モデルの message をそのまま返す
+                if printsqldict['message']['status'] != 'OK':
+                    self.clog.error(self.clogname, f'PrintMainController: モデルがエラーを返したため帳票を作らない '
+                                                   f'row={row} message : {printsqldict["message"]}')
+                    return {'message': printsqldict['message']}
     
     
                 # メインビューのcallを実行し、レスポンスデータを取得する
                 responsedict = self.main_view.call(requestdict, printsqldict)
                 self.clog.debug(self.clogname, f'PrintMainController: ビューが作成した responsedict : {responsedict}\n')
+
+                # 2026-11-18 Issue #35 ビューがエラーのときも Excel を作らずに止め、ビューの message をそのまま返す
+                if responsedict['message']['status'] != 'OK':
+                    self.clog.error(self.clogname, f'PrintMainController: ビューがエラーを返したため帳票を作らない '
+                                                   f'row={row} message : {responsedict["message"]}')
+                    return {'message': responsedict['message']}
 
     
                 # エクセルメインコントローラを実行する（エクセルを作成する）

@@ -1,0 +1,53 @@
+@charset "UTF-8";
+
+/* ===================================================================
+ * CustomerList 画面固有のスタイル（C-040 で新設）
+ * 一覧画面の見た目は UserList（フェーズ2 UIデザイン適用済み。
+ * 指示書 docs/90_UI適用/design_apply_UserList.md）の画面固有分を
+ * そのまま踏襲する。共通分（ページタイトル・ボタン・検索カード一式・
+ * 一覧テーブル・ページング）は project.css を使う。
+ * =================================================================== */
+
+/* ヘッダー中央タイトルの非表示（本文側の大見出し .halu-page-title で代替。
+   UserList と同じ措置） */
+#ヘッダータイトル {
+  display: none;
+}
+
+/* 検索条件エリアの余白（レイアウトは共通様式 searchkey-* を使用） */
+.halu-header-kensaku {
+  padding: 4px 0 16px;
+}
+
+/* 操作ボタン行（検索カードの下）。検索カードと同じ幅に揃え、
+   左=新規登録/訂正/照会・右=削除を両端配置する */
+.customerlist-actions {
+  width: 100%;
+  max-width: 900px;
+}
+
+/* 検索条件のチェックボックス（Sample で最初の検索条件チェックボックス）。
+   他の検索条件と同じ「項目名の列（空）＋入力の列」のグリッドに置き、
+   入力欄の左端にそろえる（HTML 側で空の .searchkey-label を置く） */
+.searchkey-item-check .form-check {
+  margin-bottom: 0;
+}
+
+/* 入力チェックのエラー（「桁数の誤り」など）。フレームワークは入力欄の親（.searchkey-item。
+   「項目名＋入力欄」の2列グリッド）の末尾へ .errorToolTip を追加するため、入力欄の列
+   （2列目）の入力欄のすぐ下に出し、必須マークと同じ色で目立たせる。
+   画面固有の暫定対応（2026-11-12）。共通 CSS への展開は Issue #128 で行う */
+.searchkey-item .errorToolTip {
+  grid-column: 2;
+  margin-top: 2px;
+}
+
+.searchkey-item .errorMessage {
+  color: var(--halu-required-mark);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* 一覧のセルの寄せは、他の一覧画面（OrderList・BatchList 等）の慣例に合わせて
+   index.html の class で列ごとに指定する（ID・区分値＝中央、文字＝左）。
+   UserList の「全列中央」はデザイン適用で決めた画面固有の指定のため踏襲しない */

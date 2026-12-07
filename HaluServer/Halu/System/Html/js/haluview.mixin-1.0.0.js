@@ -388,7 +388,8 @@
       // 入力データをフォーマットし再表示する
       let target = event.target;
       let value = target.value;
-      let rule = this.format[target.name];
+      // 2026-11-05 Issue #88 halu-ds-field を優先し書式ルールを特定（なければ name 属性）。controller側 onControllerBlur と同一規則
+      let rule = this.format[target.getAttribute("halu-ds-field") || target.name];
       let arg = { value: value, rule: rule };
 
       switch (target.type) {
@@ -1268,7 +1269,14 @@
     deleteTableSecondRow: function (tableID) {
       $H.log("ViewMixin deleteTableSecondRow : start");
 
-      $(tableID).find("tbody tr:gt(0)").remove();
+      // 2026-11-06 Issue #87 行削除中にフォーカス中の入力欄から発火する blur（Chromium）が dataset を誤った行位置で上書きしないよう、
+      // 再描画中フラグを立てる（onControllerBlur が参照して書き込みを抑止する）
+      this.tableRendering = true;
+      try {
+        $(tableID).find("tbody tr:gt(0)").remove();
+      } finally {
+        this.tableRendering = false;
+      }
 
       //変数宣言
       let j;

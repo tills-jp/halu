@@ -35,6 +35,17 @@ class HaluConf():
 
 
         # -------------------------------------------------------------
+        # Webサーバのデバッグモードの設定
+        # 2026-11-16 Issue #114 追加
+        # True にすると、処理されなかった例外のトレースバック（サーバー内部のパスを含む）が
+        # ブラウザへの応答本文に返る。開発時の調査用であり、本番では有効にしないこと。
+        # 環境変数 HALU_DEBUG（'1' で有効）を優先し、未設定時は無効とする。
+        # 無効でもトレースバックはWebサーバの標準出力（エラー出力）には出る。
+        # -------------------------------------------------------------
+        self.__debug = os.environ.get('HALU_DEBUG', '0') == '1'
+
+
+        # -------------------------------------------------------------
         # Halu アプリケーションサーバのIPアドレス＆ポート番号を設定する
         # -------------------------------------------------------------
         self.__appserver_address = 'localhost'
@@ -55,11 +66,8 @@ class HaluConf():
         self.__batchserver_port    = 18820
 
 
-        # --------------------------------------------------------------
-        # Rmenu アプリケーションサーバのIPアドレス＆ポート番号を設定する
-        # --------------------------------------------------------------
-        self.__rmenu_appserver_address = 'localhost'
-        self.__rmenu_appserver_port    = 12345
+        # 2026-11-16 Issue #81 Rmenu アプリケーションサーバの設定（rmenu_appserver_address／rmenu_appserver_port）を退役した
+        # （接続先のサーバー実装が存在せず、利用箇所も無かった）
 
         # 2026-08-05 B-003 ipaddress_check（未結線・許可IPリスト設定が存在せず結線不能）を廃止
 
@@ -153,20 +161,15 @@ class HaluConf():
     def batchserver_port(self):
         return self.__batchserver_port
 
-    # Rmenu アプリケーションサーバ ＩＰアドレス
-    @property
-    def rmenu_appserver_address(self):
-        return self.__rmenu_appserver_address
-
-    # Rmenu アプリケーションサーバ ポート番号
-    @property
-    def rmenu_appserver_port(self):
-        return self.__rmenu_appserver_port
-
     # ログレベル
     @property
     def loglebel(self):
         return self.__loglebel
+
+    # Webサーバのデバッグモード（2026-11-16 Issue #114 追加）
+    @property
+    def debug(self):
+        return self.__debug
 
     # 2026-08-05 B-003 ipaddress_check（未結線・許可IPリスト設定が存在せず結線不能）を廃止
 
@@ -193,8 +196,6 @@ def main():
     print(f'プリントサーバアドレス：{conf.printserver_address}')
     print(f'プリントサーバポート：{conf.printserver_port}')
     print(f'ログレベル：{conf.loglebel}')
-    print(f'Rmenu ＡＰＰサーバアドレス：{conf.rmenu_appserver_address}')
-    print(f'Rmenu ＡＰＰサーバポート：{conf.rmenu_appserver_port}')
 
     # 2026-08-05 B-003 ipaddress_check（未結線・許可IPリスト設定が存在せず結線不能）を廃止
 

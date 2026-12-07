@@ -1,0 +1,226 @@
+<!-- ***********************************************
+ * Framework Name  :  Halu
+ * (c) 2025 TILLS & Co.
+ *********************************************** -->
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>顧客一覧</title>
+<link href="../../../../../Application/Sample/Html/css/bootstrap-5.3.0/bootstrap.min.css?var=202607031000" rel="stylesheet"/>
+<link href="../../../../../Application/Sample/Html/css/halu-custom_default.css?var=202608311200" rel="stylesheet"/>
+<link href="../../../../../Application/Sample/Html/css/project.css?var=202611181500" rel="stylesheet"/>
+<link href="../../../../../Application/Sample/Html/Apps/CustomerList/css/program.css?var=202611121600" rel="stylesheet"/>
+<script type="text/javascript" src="../../../../../System/Html/js/halutheme-preload-1.0.0.js?var=202609081100"></script>
+
+<script type="text/javascript" src="../../../../../System/Html/js/jquery-3.7.1.min.js?var=202607111000"></script>
+<script type="text/javascript" src="../../../../../System/Html/js/jquery-ui-1.12.1/jquery-ui.min.js?var=201710041453"></script>
+<script type="text/javascript" src="../../../../../System/Html/js/jquery.ui.touch-punch/jquery.ui.touch-punch.min.js?var=201710041453"></script>
+<script type="text/javascript" src="../../../../../System/Html/js/bootstrap-5.3.0/bootstrap.bundle.min.js?var=202607031000"></script>
+<script type="text/javascript" src="../../../../../System/Html/js/template/jquery.loadTemplate-1.4.5.min.js?var=201710041453"></script>
+<script type="text/javascript" src="../../../../../System/Html/js/bignumberjs/bignumber.min.js?var=201710041453"></script>
+
+<script type="text/javascript" src="../../../../../System/Html/js/halumvc-1.0.0.js?var=20190805330"></script>
+<script type="text/javascript" src="../../../../../System/Html/js/halumodel.mixin-1.0.0.js?var=20190805330"></script>
+<script type="text/javascript" src="../../../../../System/Html/js/haluview.mixin-1.0.0.js?var=20190805330"></script>
+<script type="text/javascript" src="../../../../../System/Html/js/halucontroller.mixin-1.0.0.js?var=20190805330"></script>
+<script type="text/javascript" src="../../../../../System/Html/js/haluentertabpfkey.mixin-1.0.0.js?var=20190805330"></script>
+<script type="text/javascript" src="../../../../../System/Html/js/haluvalidation.mixin-1.0.0.js?var=20190805330"></script>
+<script type="text/javascript" src="../../../../../System/Html/js/haluappspec.mixin-1.0.0.js?var=20190805330"></script>
+<script type="text/JavaScript" src="../../../../../System/Html/js/webstorage-1.0.0.js?var=20190805330"></script>
+
+<script type="text/javascript" src="../../../../../Application/Sample/Html/js/multiTableListForm.view.mixin-1.0.0.js?var=202609251000"></script>
+<script type="text/javascript" src="../../../../../Application/Sample/Html/js/multiTableListForm.model.mixin-1.0.0.js?var=202609251000"></script>
+<script type="text/javascript" src="../../../../../Application/Sample/Html/js/multiTableListForm.controller.mixin-1.0.0.js?var=202609251000"></script>
+
+<script type="text/javascript" src="../../../../../Application/Sample/Html/Apps/CustomerList/CustomerList.appspec.js?var=202611131000"></script>
+<script type="text/javascript" src="../../../../../Application/Sample/Html/Apps/CustomerList/CustomerList.model.js?var=202611121000"></script>
+<script type="text/javascript" src="../../../../../Application/Sample/Html/Apps/CustomerList/CustomerList.view.js?var=202611121000"></script>
+<script type="text/javascript" src="../../../../../Application/Sample/Html/Apps/CustomerList/CustomerList.controller.js?var=202611121000"></script>
+<script type="text/javascript" src="../../../../../Application/Sample/Html/Apps/CustomerList/CustomerList.main.js?var=202611121000"></script>
+
+<!-- コンポーネント -->
+<script type="module" src="../../../../../Application/Sample/Html/SvelteComponent/build/AppComponents.js?var=202609151300"></script>
+<script type="module" src="../../../../../System/Html/SvelteComponent/build/HaluComponents.js?var=202605261144"></script>
+</head>
+
+<!-- ================================================================================================================= -->
+<body>                                                                                            <!-- ▼body部 スタート -->
+<div class="container-fluid bg-secondary">                                               <!-- ▼container-fluid スタート -->
+<form id="mainForm">                                                                                <!-- ▼form スタート -->
+<div class="d-flex flex-column">                                                      <!-- ▼d-flex flex-column スタート -->
+<!-- ================================================================================================================= -->
+
+
+<!-- ================================================================================================================= -->
+<!-- ★▼halu-page-header -->
+<div componentID="Header" props-Title="顧客一覧"></div>
+<!-- ================================================================================================================= -->
+
+
+<!-- ================================================================================================================= -->
+<!-- ★フェーズ2デザイン適用 No.3: 本文左上の大見出し（静的テキスト）＋戻るボタン（UAT指摘 2026-07-27: 見出しの右側へ） -->
+<div class="d-flex justify-content-between align-items-center">
+  <div class="halu-page-title">顧客一覧</div>
+  <div class="me-2">
+    <button type="button" class="btn btn-info btn-sm halu-btn-outline" id="戻る" style="width:110px;">戻る：Esc</button>
+  </div>
+</div>
+<!-- ================================================================================================================= -->
+
+
+<!-- ================================================================================================================= -->
+<div class="halu-header-kensaku mt-3">                                             <!-- ▼halu-header-kensaku スタート -->
+<!-- ================================================================================================================= -->
+  <div class="d-flex justify-content-center">
+
+    <!-- ★フェーズ2デザイン適用 No.8: 検索条件を白カード・2カラムグリッドへ再構成（halu-ds-*・ボタンidは不変） -->
+    <div id="searchkey-Table" class="searchkey-card">
+      <div class="searchkey-grid">
+        <div class="searchkey-item">
+          <span class="searchkey-label">顧客名称</span>
+          <input type="text" class="form-control form-control-sm" halu-ds-id="header" halu-ds-field="検索顧客名称">
+        </div>
+        <div class="searchkey-item">
+          <span class="searchkey-label">電話番号</span>
+          <input type="text" class="form-control form-control-sm" halu-ds-id="header" halu-ds-field="検索電話番号">
+        </div>
+        <!-- 住所・担当者名（受入確認で追加。一覧の表示項目と検索条件をそろえる。Issue #31 の受入確認） -->
+        <div class="searchkey-item">
+          <span class="searchkey-label">住所</span>
+          <input type="text" class="form-control form-control-sm" halu-ds-id="header" halu-ds-field="検索住所">
+        </div>
+        <div class="searchkey-item">
+          <span class="searchkey-label">担当者名</span>
+          <input type="text" class="form-control form-control-sm" halu-ds-id="header" halu-ds-field="検索担当者名">
+        </div>
+        <!-- 検索条件のチェックボックス（C-040）。値は appspec の checkboxDetail（オン="1"／オフ="0"） -->
+        <!-- 項目名の列は空にして、チェックボックスを入力欄の列（顧客名称の入力欄の左端）にそろえる -->
+        <div class="searchkey-item searchkey-item-check">
+          <span class="searchkey-label"></span>
+          <div class="form-check mb-0">
+            <input class="form-check-input" type="checkbox" halu-ds-id="header" halu-ds-field="検索連絡先未登録" id="chk_連絡先未登録">
+            <label class="form-check-label" for="chk_連絡先未登録">連絡先未登録の顧客のみ表示</label>
+          </div>
+        </div>
+      </div>
+      <div class="searchkey-actions">
+        <button type="button" class="btn btn-info btn-sm ms-1" id="検索">検　索</button>
+        <button type="button" class="btn btn-info btn-sm halu-btn-outline" id="クリア">クリア</button>
+      </div>
+    </div>
+
+  </div>
+<!-- ================================================================================================================= -->
+</div>                                                                              <!-- ▲halu-header-kensaku エンド -->
+<!-- ================================================================================================================= -->
+
+
+<!-- ================================================================================================================= -->
+<!-- ★フェーズ2デザイン適用 UAT指摘（2026-07-27）: 操作ボタンは検索カードの下（モックアップ準拠。左=新規登録/訂正/照会、右=削除。id・キーバインドは不変） -->
+<div class="halu-header-btn mt-2">                                                     <!-- ▼halu-header-btn スタート -->
+<!-- ================================================================================================================= -->
+  <div class="d-flex justify-content-center">
+    <div class="customerlist-actions d-flex justify-content-between">
+      <div class="d-flex gap-2">
+        <button type="button" class="btn btn-info btn-sm" id="登録" style="width:110px;">新規登録：F1</button>
+        <!-- <button type="button" class="btn btn-info btn-sm" id="複製" name="複製" style="width:90px;" disabled>複製：F2</button> -->
+        <button type="button" class="btn btn-info btn-sm" id="訂正" style="width:90px;">訂正：F3</button>
+        <button type="button" class="btn btn-info btn-sm" id="照会" style="width:90px;">照会：F5</button>
+      </div>
+      <div>
+        <button type="button" class="btn btn-info btn-sm halu-btn-danger" id="削除" style="width:90px;">削除：F4</button>
+      </div>
+    </div>
+  </div>
+<!-- ================================================================================================================= -->
+</div>                                                                                    <!-- ▲halu-header-btn エンド -->
+<!-- ================================================================================================================= -->
+
+
+<!-- ================================================================================================================= -->
+<div class="halu-detail-readonly mt-3" style="height:440px;">                                    <!-- ▼halu-detail-readonly スタート -->
+<!-- ================================================================================================================= -->
+  <div class="d-flex justify-content-center">
+
+    <div id="scrollable-Table" style="width:100%;max-width:1287px;">
+      <div id="scrollable-HTable" style="width:calc(100% - 15px);">
+        <table id="mainTableH" class="table table-sm table-bordered my-0" style="width:100%;table-layout:fixed;">
+          <thead class="table-dark">
+            <tr>
+              <th class="text-center" style="width:90px;">顧客ＩＤ</th>
+              <th class="text-center" style="width:240px;">顧客名称</th>
+              <th class="text-center">住所</th>
+              <th class="text-center" style="width:150px;">電話番号</th>
+              <th class="text-center" style="width:150px;">担当者名</th>
+              <th class="text-center" style="width:90px;">納品先</th>
+            </tr>
+          </thead>
+        </table>
+      </div>
+
+      <div id="scrollable-DTable" style="width:100%;height:400px;overflow-x:auto;overflow-y:auto;">
+        <table id="mainTable" class="table table-striped table-sm table-bordered my-0" style="width:100%;table-layout:fixed;">
+          <tbody class="tbody-light">
+            <tr style="height:33px">
+              <td halu-ds-id="detail" halu-ds-field="顧客ＩＤ" class="text-center" style="width:90px;"></td>
+              <td halu-ds-id="detail" halu-ds-field="顧客名称" class="text-start" style="width:240px;"></td>
+              <td halu-ds-id="detail" halu-ds-field="住所" class="text-start"></td>
+              <td halu-ds-id="detail" halu-ds-field="電話番号" class="text-start" style="width:150px;"></td>
+              <td halu-ds-id="detail" halu-ds-field="担当者名" class="text-start" style="width:150px;"></td>
+              <td halu-ds-id="detail" halu-ds-field="納品先" class="text-center" style="width:90px;"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+<!-- ================================================================================================================= -->
+</div>                                                                             <!-- ▲halu-detail-readonly エンド -->
+<!-- ================================================================================================================= -->
+
+
+<!-- ================================================================================================================= -->
+<div class="halu-footer mt-3" style="height:60px;">                                      <!-- ▼halu-footer スタート -->
+<!-- ================================================================================================================= -->
+  <div class="d-flex justify-content-center">
+    <div class="mx-1">
+      <button type="button" class="btn btn-info btn-sm" id="最初のページ" style="width:84px;">最初：F9</button>
+    </div>
+    <div class="mx-1">
+      <button type="button" class="btn btn-info btn-sm" id="前のページ" style="width:84px;">前へ：F10</button>
+    </div>
+    <!--<div class="mx-1">
+      <input type="text" class="form-control form-control-sm text-center" id="ページ指定" name="ページ指定" style="width:50px;">
+    </div> -->
+    <div class="mx-1">
+      <input type="text" class="form-control form-control-sm text-center" id="ページ情報" name="ページ情報" readonly tabIndex=-1 style="width:160px;">
+    </div>
+    <div class="mx-1">
+      <button type="button" class="btn btn-info btn-sm" id="次のページ" style="width:84px;">次へ：F11</button>
+    </div>
+    <div class="mx-1">
+      <button type="button" class="btn btn-info btn-sm" id="最後のページ" style="width:84px;">最後：F12</button>
+    </div>
+  </div>
+<!-- ================================================================================================================= -->
+</div>                                                                                      <!-- ▲halu-footer エンド -->
+<!-- ================================================================================================================= -->
+
+
+<!-- ================================================================================================================= -->
+<!-- ★▼halu-page-footer -->
+<div componentID="Footer"></div>
+<!-- ================================================================================================================= -->
+
+
+<!-- ================================================================================================================= -->
+</div>                                                                                <!-- ▲d-flex flex-column エンド -->
+</form>                                                                                             <!-- ▲form エンド -->
+</div>                                                                                   <!-- ▲container-fluid エンド -->
+</body>                                                                                           <!-- ▲body部 エンド -->
+<!-- ================================================================================================================= -->
+
+</html>

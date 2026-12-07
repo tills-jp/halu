@@ -95,7 +95,8 @@
         // 該当要素を含む td / th 要素を求める
         targetCellObj = $(event.target).closest('td,th');
         // セル位置を求める
-        if (targetRowObj && targetCellObj) {
+        // 2026-11-06 Issue #87 jQuery オブジェクトは空でも真のため length で判定（明細外の同名要素（例: name="削除" のボタン）で TypeError にならないようにする）
+        if (targetRowObj.length && targetCellObj.length) {
           this.focusCurRow = targetRowObj[0].rowIndex;
           this.focusCurCell = targetCellObj[0].cellIndex;
         }
@@ -132,6 +133,11 @@
      */
     onControllerBlur: function (event) {
       $H.log("ControllerMixin onControllerBlur start name : " + (event.target.getAttribute("halu-ds-field") || event.target.name));
+      // 2026-11-06 Issue #87 明細の再描画中（行削除で発火する blur）や document から外れた要素の blur は dataset に書き込まない
+      if ((this.view && this.view.tableRendering) || !document.contains(event.target)) {
+        $H.log("ControllerMixin onControllerBlur : skipped (table rendering or detached target)");
+        return;
+      }
       //変数宣言
       let isMultiline = null;
       let targetRowObj = null;
@@ -169,7 +175,8 @@
         // 該当要素を含む td / th 要素を求める
         targetCellObj = $(event.target).closest('td,th');
         // セル位置を求める
-        if (targetRowObj && targetCellObj) {
+        // 2026-11-06 Issue #87 jQuery オブジェクトは空でも真のため length で判定（明細外の同名要素で TypeError にならないようにする）
+        if (targetRowObj.length && targetCellObj.length) {
           this.blurCurRow = targetRowObj[0].rowIndex;
           this.blurCurCell = targetCellObj[0].cellIndex;
         }
@@ -185,6 +192,11 @@
         }
         // sameNameRowObjs 上の targetRowObj の位置が dataset 上の位置に相当します
         this.blurIndex = sameNameRowObjs.index(targetRowObj);
+        // 2026-11-06 Issue #87 行位置が求まらない（対象行が同一フィールドの行集合に無い）場合は書き込まない
+        if (this.blurIndex < 0) {
+          $H.log("ControllerMixin onControllerBlur : skipped (row index not found)");
+          return;
+        }
       }
       // 入力データをdatasetに設定する
       this.model.onBlur(event, this.blurIndex);
@@ -218,6 +230,11 @@
      */
     ajaxExecute: function (mode) {
       $H.log("ControllerMixin ajaxExecute : start");
+      // 2026-11-06 Issue #87 未確定の入力をリクエスト組み立て前に正しい行位置で dataset に確定させる
+      // （F1 キー経路の obj.blur() と同じ扱い。trigger('click') 等で入力値が未確定のまま送信される問題も解消）
+      if (document.activeElement && document.activeElement !== document.body) {
+        document.activeElement.blur();
+      }
       //変数宣言
       let transaction = null;
 

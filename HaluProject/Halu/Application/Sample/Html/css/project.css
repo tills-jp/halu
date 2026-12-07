@@ -337,9 +337,12 @@ input[type="radio"].form-control {
 
 /* 共通No.7: 入力欄（枠1px --halu-border-input（default=#757575）・角丸4px。
    Figma「Rectangle 4」。フォーム項目（.halu-form-item）と検索カード項目
-   （.searchkey-item）で共用） */
+   （.searchkey-item）で共用。セレクトボックス（.form-select）も同じ枠にする。
+   2026-11-18 Issue #123） */
 .halu-form-item .form-control,
-.searchkey-item .form-control {
+.halu-form-item .form-select,
+.searchkey-item .form-control,
+.searchkey-item .form-select {
   border: 1px solid var(--halu-border-input);
   border-radius: 4px;
 }

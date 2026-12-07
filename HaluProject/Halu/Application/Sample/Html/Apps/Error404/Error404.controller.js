@@ -23,8 +23,7 @@
   Controller.include($H.Library.EnterTabPFKeyMixin);
   Controller.include($H.Library.ControllerMixin);
 
-  // 基本名称メンテパターンミックスインを追加する
-  Controller.include($H.Library.SingleTableListFormControllerMixin);
+  // 本画面は dataset を持たない静的画面のため、パターンミックスインは追加しない（Issue #3）
 
   // --------------------------------------------------------
   // パターンに含まれない処理を追加する
@@ -42,6 +41,21 @@
       //this.on初期処理();
 
       $H.log("Controller initExecute : end");
+    },
+
+    /**
+     * セッションに保持している情報をクリアし、前画面に戻る
+     *
+     * @memberof Controller
+     * @param {event} event - イベント情報
+     */
+    on戻る: function (event) {
+      $H.log("Controller on戻る : start");
+
+      this.model.clearセッション情報();
+      this.model.previousTransition();
+
+      $H.log("Controller on戻る : end");
     }
 
   });

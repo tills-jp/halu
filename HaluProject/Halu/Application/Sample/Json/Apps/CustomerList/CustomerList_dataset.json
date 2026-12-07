@@ -1,0 +1,69 @@
+{
+  "comment": "顧客一覧（単一テーブル） dataset。C-040",
+  "html": "Sample/Json/Apps/CustomerList",
+  "message": {
+    "status": "OK",
+    "msg": "データを入力して、実行ボタンを押下して下さい。"
+  },
+  "records": [
+  {
+    "id": "header",
+    "multiline": "no",
+    "defaultline": "1",
+    "record": {
+      "ページライン数": {
+        "value": [""]
+      },
+      "カレントページ": {
+        "value": [""]
+      },
+      "最大ページ": {
+        "value": [""]
+      },
+      "トータル件数": {
+        "value": [""]
+      },
+      "検索顧客名称": {
+        "value": [""]
+      },
+      "検索電話番号": {
+        "value": [""]
+      },
+      "検索住所": {
+        "value": [""]
+      },
+      "検索担当者名": {
+        "value": [""]
+      },
+      "検索連絡先未登録": {
+        "value": [""]
+      }
+    }
+  },
+  {
+    "id": "detail",
+    "multiline": "yes",
+    "defaultline": "20",
+    "record": {
+      "顧客ＩＤ": {
+        "value": [""]
+      },
+      "顧客名称": {
+        "value": [""]
+      },
+      "住所": {
+        "value": [""]
+      },
+      "電話番号": {
+        "value": [""]
+      },
+      "担当者名": {
+        "value": [""]
+      },
+      "納品先": {
+        "value": [""]
+      }
+    }
+  }
+  ]
+}

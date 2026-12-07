@@ -4,7 +4,7 @@
 |------|------|
 | 対象アプリ | Sample |
 | 生成ツール | 仕様書リバース出力ツール |
-| 作成日 | 2026-09-07 |
+| 作成日 | 2026-11-27 |
 | 作成者 | TILLS |
 | 更新日 | - |
 | 版数 | - |
@@ -22,19 +22,25 @@
 | BatchList | select |  |  |  |  | R |  |  |  |  |  |  |  |  |
 | BatchOrderUploadProc | proc |  |  |  |  |  |  |  | CR | CR | R |  | R |  |
 | BatchOrderUploadStart | start |  |  |  |  |  |  |  |  |  | R |  |  |  |
+| CustomerDetailMainte | delete |  |  |  |  |  |  |  |  |  |  |  |  | U |
+| CustomerDetailMainte | insert |  |  |  |  |  |  |  |  |  |  |  |  | CR |
+| CustomerDetailMainte | select |  |  |  |  |  |  |  |  |  |  |  |  | R |
+| CustomerDetailMainte | update |  |  |  |  |  |  |  |  |  |  |  |  | RU |
+| CustomerList | select |  |  |  |  |  |  |  |  |  |  |  |  | R |
 | CustomerListMainte | execute |  |  |  |  |  |  |  |  |  |  |  |  | CRU |
 | CustomerListMainte | select |  |  |  |  |  |  |  |  |  |  |  |  | R |
 | CustomerSelectionDialog | select |  |  |  |  |  |  |  |  |  |  |  |  | R |
 | Login | check |  |  |  |  |  | R |  |  |  |  |  |  |  |
 | Login | init | R |  |  |  |  |  |  |  |  |  |  |  |  |
+| OrderDetailListMainte | delete |  |  |  |  |  |  |  | D |  |  |  |  |  |
+| OrderDetailListMainte | insert |  |  |  |  |  |  |  | CR | CR |  |  |  | R |
 | OrderDetailListMainte | select |  |  |  |  |  |  |  | R | R |  |  |  | R |
 | OrderDetailListMainte | update |  |  |  |  |  |  |  | RU | CRUD |  |  |  | R |
-| OrderList | printH |  |  |  |  |  |  |  | R |  |  |  |  |  |
 | OrderList | printHM |  |  |  |  |  |  |  | R | R |  |  |  | R |
 | OrderList | select |  |  |  |  |  |  |  | R | R |  |  |  | R |
 | OrderListPrint | printH |  |  |  |  |  |  |  | R | R |  |  |  | R |
 | OrderListPrint | printHM |  |  |  |  |  |  |  | R | R |  |  |  | R |
-| OrderUpload | check |  |  |  |  |  |  |  |  |  | CRD | CRD | R | R |
+| OrderUpload | check |  |  |  |  |  |  |  | R |  | CRUD | CRD | R | R |
 | OrderUpload | execute |  |  |  |  |  |  |  |  |  | R |  |  |  |
 | OrderUploadErrorList | select |  |  |  |  |  |  |  |  |  |  | R |  |  |
 | ProductListMainte | execute |  |  |  |  |  |  |  |  |  |  |  | CRU |  |

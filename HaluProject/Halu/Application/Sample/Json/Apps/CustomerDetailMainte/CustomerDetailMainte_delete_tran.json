@@ -1,0 +1,56 @@
+{
+  "request": {
+    "comment": "顧客詳細 削除処理 リクエストデータ",
+    "html": "Sample/Json/Apps/CustomerDetailMainte",
+    "mode": "delete",
+    "prog": "no",
+    "model": "yes",
+    "message": {
+      "status": "OK",
+      "msg": ""
+    },
+    "records": [
+      {
+        "id": "login",
+        "before": "",
+        "after": "",
+        "multiline": "no",
+        "record": {
+          "ユーザＩＤ": {
+            "value": [
+              ""
+            ]
+          },
+          "ユーザ名称": {
+            "value": [
+              ""
+            ]
+          }
+        }
+      },
+      {
+        "id": "header",
+        "before": "",
+        "after": "",
+        "multiline": "no",
+        "record": {
+          "顧客ＩＤ": {
+            "value": [
+              ""
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "response": {
+    "comment": "顧客詳細 削除処理 レスポンスデータ",
+    "html": "Sample/Json/Apps/CustomerDetailMainte",
+    "mode": "delete",
+    "prog": "no",
+    "message": {
+      "status": "OK",
+      "msg": "削除処理は正常に終了しました。"
+    }
+  }
+}

@@ -6,7 +6,7 @@
     "id": "detail",
     "multiline": "yes",
     "record": {
-      "顧客氏名": {
+      "顧客名称": {
         "validation": ["required",
         "free"],
         "min": "1",

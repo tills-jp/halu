@@ -1,76 +1,27 @@
 @charset "UTF-8";
 
-.container {
-    width: 1920px;
-}
+/* ===================================================================
+ * Error404 レイアウト是正（Issue #115）
+ * 標準画面（BatchList・UserDetailMainte）と同じ構造へ揃えた。
+ * 共通様式（見出し・ボタン）は project.css の共通ルールを使用し、
+ * 本ファイルは画面固有分のみ記載する。
+ * =================================================================== */
 
-/* #mainForm高さ調整 */
+/* #mainForm高さ調整（フッターを画面下端へ寄せる） */
 #mainForm {
-  height: calc(100vh - 120px);
+  min-height: calc(100vh - 120px);
 }
 
-
-/* スクロールテーブルの表示窓 */
-#scrollable-Table  {
-  width: calc(514px + 17px);
-  max-width: calc(100vw - 80px);
-  margin: 10px auto;
-  overflow-x: auto;
+/* 本文を縦に伸ばし、案内文が短くてもフッターを #mainForm の下端に付ける */
+#mainForm > .d-flex {
+  min-height: inherit;
 }
 
-/* スクロールテーブルのヘッダ */
-#scrollable-HTable  {
-  width: 514px;
-  height: 36px;
-  overflow: hidden;
+#mainForm .halu-detail-readonly {
+  flex: 1 1 auto;
 }
 
-/* スクロールテーブルの明細 */
-#scrollable-DTable  {
-  overflow-x: hidden;      /* 水平スクロールバー auto:自動表示 hidden:非表示 */
-  overflow-y: scroll;      /* 垂直スクロールバー auto:自動表示 hidden:非表示 */
-  width: calc(514px + 17px);
-  height: calc(100vh - 220px);
+/* ヘッダー中央タイトルの非表示（本文側の大見出し .halu-page-title で代替） */
+#ヘッダータイトル {
+  display: none;
 }
-
-/* タブレット用のCSS定義 */
-@media screen and (max-device-width: 1280px) and (max-device-height: 800px)
-,screen and (max-device-width: 800px) and (max-device-height: 1280px) {
-  /* スクロールテーブルの表示窓 */
-  #scrollable-Table  {
-    width: calc(514px + 0px);
-  }
-
-  /* スクロールテーブルの明細 */
-  #scrollable-DTable  {
-    width: calc(514px + 0px);
-  }
-}
-
-#mainTableH {
-  table-layout: fixed;
-  width: 100%;
-  height: 35px;
-}
-
-/* 幅のオーバ部分を折り返す指示 */
-#mainTableH {
-  word-break: break-all;
-  white-space: normal;
-}
-
-#mainTableH tr {
-  height: 34px;
-}
-
-#mainTable {
-  table-layout: fixed;
-  width: 100%;
-}
-
-/* 幅のオーバ部分を折り返す指示 */
-#mainTable {
-  word-break: break-all;
-  white-space: normal;
-}
-

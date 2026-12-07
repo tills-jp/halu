@@ -93,6 +93,10 @@
         "備考": {
           "value": [""],
           "field": "A.備考"
+        },
+        "採番受注番号": {
+          "value": [""],
+          "field": "A.採番受注番号"
         }
       }
     }
@@ -119,10 +123,10 @@
         "受注番号": {
           "value": [""],
           "fieldtype": "doublequote",
-          "fromtype": "request",
-          "fromid": "batchKey",
-          "fromio": "",
-          "fromname": "受注番号"
+          "fromtype": "sqls",
+          "fromid": "TranSelect",
+          "fromio": "output",
+          "fromname": "採番受注番号"
         }
       }
     },
@@ -159,7 +163,7 @@
           "fromtype": "sqls",
           "fromid": "TranSelect",
           "fromio": "output",
-          "fromname": "受注番号"
+          "fromname": "採番受注番号"
         },
         "顧客ＩＤ": {
           "value": [""],
@@ -182,6 +186,38 @@
           "fromid": "TranSelect",
           "fromio": "output",
           "fromname": "受注金額合計"
+        },
+        "外部受注番号": {
+          "value": [""],
+          "fieldtype": "doublequote",
+          "fromtype": "sqls",
+          "fromid": "TranSelect",
+          "fromio": "output",
+          "fromname": "受注番号"
+        },
+        "登録日時": {
+          "value": [""],
+          "funct": "CURRENT_TIMESTAMP"
+        },
+        "登録ユーザ": {
+          "value": [""],
+          "fieldtype": "doublequote",
+          "fromtype": "request",
+          "fromid": "batchParam",
+          "fromio": "",
+          "fromname": "ユーザＩＤ"
+        },
+        "更新日時": {
+          "value": [""],
+          "funct": "CURRENT_TIMESTAMP"
+        },
+        "更新ユーザ": {
+          "value": [""],
+          "fieldtype": "doublequote",
+          "fromtype": "request",
+          "fromid": "batchParam",
+          "fromio": "",
+          "fromname": "ユーザＩＤ"
         }
       }
     }
@@ -208,10 +244,10 @@
         "受注番号": {
           "value": [""],
           "fieldtype": "doublequote",
-          "fromtype": "request",
-          "fromid": "batchKey",
-          "fromio": "",
-          "fromname": "受注番号"
+          "fromtype": "sqls",
+          "fromid": "TranSelect",
+          "fromio": "output",
+          "fromname": "採番受注番号"
         },
         "明細番号": {
           "value": [""],
@@ -297,7 +333,7 @@
           "fromtype": "sqls",
           "fromid": "TranSelect",
           "fromio": "output",
-          "fromname": "受注番号"
+          "fromname": "採番受注番号"
         },
         "明細番号": {
           "value": [""],
@@ -357,6 +393,30 @@
           "fromid": "TranSelect",
           "fromio": "output",
           "fromname": "備考"
+        },
+        "登録日時": {
+          "value": [""],
+          "funct": "CURRENT_TIMESTAMP"
+        },
+        "登録ユーザ": {
+          "value": [""],
+          "fieldtype": "doublequote",
+          "fromtype": "request",
+          "fromid": "batchParam",
+          "fromio": "",
+          "fromname": "ユーザＩＤ"
+        },
+        "更新日時": {
+          "value": [""],
+          "funct": "CURRENT_TIMESTAMP"
+        },
+        "更新ユーザ": {
+          "value": [""],
+          "fieldtype": "doublequote",
+          "fromtype": "request",
+          "fromid": "batchParam",
+          "fromio": "",
+          "fromname": "ユーザＩＤ"
         }
       }
     }

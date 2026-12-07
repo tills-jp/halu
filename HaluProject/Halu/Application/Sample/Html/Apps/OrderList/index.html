@@ -10,7 +10,7 @@
 <title>受注一覧</title> 
 <link href="../../../../../Application/Sample/Html/css/bootstrap-5.3.0/bootstrap.min.css?var=202607031000" rel="stylesheet"/>
 <link href="../../../../../Application/Sample/Html/css/halu-custom_default.css?var=202608311200" rel="stylesheet"/>
-<link href="../../../../../Application/Sample/Html/css/project.css?var=202608311400" rel="stylesheet"/>
+<link href="../../../../../Application/Sample/Html/css/project.css?var=202611181500" rel="stylesheet"/>
 <link href="../../../../../Application/Sample/Html/Apps/OrderList/css/program.css?var=202608301500" rel="stylesheet"/>
 <script type="text/javascript" src="../../../../../System/Html/js/halutheme-preload-1.0.0.js?var=202609081100"></script>
 
@@ -34,10 +34,11 @@
 <script type="text/javascript" src="../../../../../Application/Sample/Html/js/multiTableListForm.model.mixin-1.0.0.js?var=202609251000"></script>
 <script type="text/javascript" src="../../../../../Application/Sample/Html/js/multiTableListForm.controller.mixin-1.0.0.js?var=202609251000"></script>
 
-<script type="text/javascript" src="../../../../../Application/Sample/Html/Apps/OrderList/OrderList.appspec.js?var=202610051000"></script>
-<script type="text/javascript" src="../../../../../Application/Sample/Html/Apps/OrderList/OrderList.model.js?var=202501311850"></script>
+<script type="text/javascript" src="../../../../../Application/Sample/Html/js/orderstatus-1.0.0.js?var=202611091500"></script>
+<script type="text/javascript" src="../../../../../Application/Sample/Html/Apps/OrderList/OrderList.appspec.js?var=202611131500"></script>
+<script type="text/javascript" src="../../../../../Application/Sample/Html/Apps/OrderList/OrderList.model.js?var=202611091500"></script>
 <script type="text/javascript" src="../../../../../Application/Sample/Html/Apps/OrderList/OrderList.view.js?var=202501311850"></script>
-<script type="text/javascript" src="../../../../../Application/Sample/Html/Apps/OrderList/OrderList.controller.js?var=202501311850"></script>
+<script type="text/javascript" src="../../../../../Application/Sample/Html/Apps/OrderList/OrderList.controller.js?var=202611091500"></script>
 <script type="text/javascript" src="../../../../../Application/Sample/Html/Apps/OrderList/OrderList.main.js?var=202501311850"></script>
 
 <!-- コンポーネント -->
@@ -81,7 +82,7 @@
         <div class="searchkey-item">
           <span class="searchkey-label">受注ユーザ</span>
           <div class="d-flex gap-1">
-            <input type="text" class="form-control form-control-sm text-start" halu-ds-id="header" halu-ds-field="検索顧客氏名" readonly="readonly">
+            <input type="text" class="form-control form-control-sm text-start" halu-ds-id="header" halu-ds-field="検索顧客名称" readonly="readonly">
             <button type="button" class="btn btn-info btn-sm" id="顧客検索" name="顧客検索" style="width:90px;">顧　客</button>
           </div>
         </div>
@@ -92,6 +93,11 @@
         <div class="searchkey-item">
           <span class="searchkey-label">受注日TO</span>
           <input type="date" class="form-control form-control-sm text-start" halu-ds-id="header" halu-ds-field="検索受注日マデ">
+        </div>
+        <!-- Issue #30: 受注ステータスの検索条件（固定選択肢。既定は「全て」＝絞り込まない。選択肢は js/orderstatus で設定する） -->
+        <div class="searchkey-item">
+          <span class="searchkey-label">ステータス</span>
+          <select class="form-select form-select-sm" halu-ds-id="header" halu-ds-field="検索受注ステータス"></select>
         </div>
       </div>
       <div class="searchkey-actions">
@@ -113,10 +119,10 @@
   <div class="d-flex justify-content-center">
     <div class="orderlist-actions d-flex">
       <div class="d-flex gap-2">
-        <!-- <button type="button" class="btn btn-info btn-sm" id="登録" name="登録" style="width:90px;">登録：F1</button> -->
+        <button type="button" class="btn btn-info btn-sm" id="登録" name="登録" style="width:90px;">登録：F1</button>
         <!-- <button type="button" class="btn btn-info btn-sm" id="複製" name="複製" style="width:90px;">複製：F2</button> -->
         <button type="button" class="btn btn-info btn-sm" id="訂正" name="訂正" style="width:90px;">訂正：F3</button>
-        <!-- <button type="button" class="btn btn-info btn-sm" id="削除" name="削除" style="width:90px;">削除：F4</button> -->
+        <button type="button" class="btn btn-info btn-sm" id="削除" name="削除" style="width:90px;">削除：F4</button>
         <button type="button" class="btn btn-info btn-sm" id="照会" name="照会" style="width:90px;">照会：F5</button>
         <button type="button" class="btn btn-info btn-sm" id="受注一覧H" name="受注一覧H" style="width:140px;">受注一覧表(ヘッダー)</button>
         <button type="button" class="btn btn-info btn-sm" id="受注一覧HM" name="受注一覧HM" style="width:190px;">受注一覧表(ヘッダー・明細)</button>
@@ -132,35 +138,37 @@
 <!-- ================================================================================================================= -->
   <div class="d-flex justify-content-center">
 
-    <div id="scrollable-Table" style="width:814px;">   <!-- 797px + 17px -->
-      <div id="scrollable-HTable" style="width:797px;">
-        <table id="mainTableH" class="table table-sm table-bordered my-0" style="width:797px;table-layout:fixed;">
+    <div id="scrollable-Table" style="width:904px;">   <!-- 887px + 17px -->
+      <div id="scrollable-HTable" style="width:887px;">
+        <table id="mainTableH" class="table table-sm table-bordered my-0" style="width:887px;table-layout:fixed;">
           <thead class="table-dark">
             <tr>
-              <!-- D-030 UAT指摘: 全列50px（＝等分157px）で顧客氏名が折り返していたため列幅を再配分。
-                   table-layout:fixed のためテーブル幅797pxに対し合計797pxで指定する
-                   （160+260+140+150+87）。tbody側の同じ列と値を揃えること -->
+              <!-- D-030 UAT指摘: 全列50px（＝等分157px）で顧客名称が折り返していたため列幅を再配分。
+                   table-layout:fixed のためテーブル幅887pxに対し合計887pxで指定する
+                   （160+260+140+150+87+90）。tbody側の同じ列と値を揃えること -->
               <th class="text-center" style="width:160px;">受注番号</th>
-              <th class="text-center" style="width:260px;">顧客氏名</th>
+              <th class="text-center" style="width:260px;">顧客名称</th>
               <th class="text-center" style="width:140px;">受注日</th>
               <th class="text-center" style="width:150px;">受注金額</th>
               <th class="text-center" style="width:87px;">明細数</th>
+              <th class="text-center" style="width:90px;">ステータス</th>
 
             </tr>
           </thead>
         </table>
       </div>
 
-      <div id="scrollable-DTable" style="width:814px;height:600px;overflow-x:auto;overflow-y:auto;">   <!-- 797px + 17px -->
-        <table id="mainTable" class="table table-striped table-sm table-bordered my-0" style="width:797px;table-layout:fixed;">
+      <div id="scrollable-DTable" style="width:904px;height:600px;overflow-x:auto;overflow-y:auto;">   <!-- 887px + 17px -->
+        <table id="mainTable" class="table table-striped table-sm table-bordered my-0" style="width:887px;table-layout:fixed;">
           <tbody class="tbody-light">
             <tr style="height:33px">
-              <!-- D-030: 列幅は上のthead側と同値にすること（合計797px） -->
+              <!-- D-030: 列幅は上のthead側と同値にすること（合計887px） -->
               <td halu-ds-id="detail" halu-ds-field="受注番号" class="text-start" style="width:160px;"></td>
-              <td halu-ds-id="detail" halu-ds-field="顧客氏名" class="text-start" style="width:260px;"></td>
+              <td halu-ds-id="detail" halu-ds-field="顧客名称" class="text-start" style="width:260px;"></td>
               <td halu-ds-id="detail" halu-ds-field="受注日" class="text-end" style="width:140px;"></td>
               <td halu-ds-id="detail" halu-ds-field="受注金額" class="text-end" style="width:150px;"></td>
               <td halu-ds-id="detail" halu-ds-field="明細数" class="text-end" style="width:87px;"></td>
+              <td halu-ds-id="detail" halu-ds-field="受注ステータス" class="text-center" style="width:90px;"></td>
             </tr>
           </tbody>
         </table>

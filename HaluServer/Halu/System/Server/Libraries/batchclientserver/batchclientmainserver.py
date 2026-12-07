@@ -122,6 +122,15 @@ class BatchClientMainServer():
                 self.bmlog.debug(self.bmlogname, f'BatchClientMainServer BatchClientServer call requestdict : {requestdict}')
                 sqldict = self.batchclientserver.call(requestdict, self.database)
 
+                # 2026-11-18 Issue #40 戻り値の status を見ずに次の行へ進んでいたため、ERROR（または戻り値なし）ならこの分割を止める。
+                # SQL・フックのエラーでは接続が閉じられ残りの行もすべて失敗し、最後は無関係の KeyError で止まって真因が隠れていた。
+                # モデルが例外で終わったときは接続が残ったまま全行が飛ばされ、分割が正常終了としてコミットされていた
+                if not sqldict or sqldict.get('message', {}).get('status') != 'OK':
+                    w_msg = sqldict.get('message', {}).get('msg') if sqldict else None
+                    self.bmlog.error(self.bmlogname, f'BatchClientMainServer 業務処理がエラーのため分割を中断する '
+                                                     f'バッチ管理ＩＤ={controll_id} 分割={cur_division} row={row} msg={w_msg}')
+                    raise RuntimeError(f'バッチ業務処理エラー バッチ管理ＩＤ={controll_id} 分割={cur_division} row={row} msg={w_msg}')
+
             # バッチ分割管理テーブル 終了日時の更新
             self.divisiontable.batchdivision_end_datetime(dbname, controll_id, cur_division)
             self.bmlog.debug(self.bmlogname, 'BatchClientMainServer バッチ分割管理テーブル 終了日時の更新')

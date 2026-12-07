@@ -1,0 +1,43 @@
+{
+  "comment": "明細一覧登録（子テーブル） 削除処理（受注ヘッダ・受注明細の親子一括の物理削除。受注明細は FK の ON DELETE CASCADE で連動して削除される）",
+  "html": "Sample/Json/Apps/OrderDetailListMainte",
+  "dbname": "sample",
+  "mode": "delete",
+  "prog": "no",
+  "message": {
+    "status": "OK",
+    "msg": "削除処理は正常に終了しました。"
+  },
+  "sqls": [
+    {
+      "comment": "受注ヘッダ 削除処理（受注明細は ON DELETE CASCADE で連動削除）",
+      "id": "header_delete",
+      "before": "",
+      "after": "",
+      "sql": {
+        "type": "delete",
+        "freesql": "",
+        "genesql": {
+          "dist": "",
+          "from": "受注ヘッダ",
+          "where": "受注番号 = ?",
+          "order": ""
+        }
+      },
+      "input": {
+        "multiline": "no",
+        "record": {
+          "受注番号": {
+            "value": [
+              ""
+            ],
+            "fromtype": "request",
+            "fromid": "header",
+            "fromio": "",
+            "fromname": "受注番号"
+          }
+        }
+      }
+    }
+  ]
+}

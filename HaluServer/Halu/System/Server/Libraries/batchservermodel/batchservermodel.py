@@ -172,12 +172,14 @@ class BatchServerModel():
         self.bmlog.debug(self.bmlogname, f'BatchServerModel batchserver_term start')
     
         # NEXTバッチ処理 なし
-        if self.next_dict["ＮＥＸＴ処理名"] == "":
+        # 2026-11-10 Issue #73 ＮＥＸＴ処理名は NULL 可の列のため、空文字に加えて NULL（None）・未取得も「なし」と判定する
+        if not self.next_dict.get("ＮＥＸＴ処理名"):
             self.bmlog.debug(self.bmlogname, f'BatchServerModel batchserver_term end : NEXTバッチ処理 なし\n')
             return "OK"
         
         # NEXTバッチ処理 あり
-        batch_execute = BatchExecute(self.bmlog, self.bmlogname, self.database)
+        # 2026-11-10 Issue #73 BatchExecute の定義（ロガー・ログ名の2引数）に合わせる。旧定義の第3引数 database は廃止済みで TypeError になっていた
+        batch_execute = BatchExecute(self.bmlog, self.bmlogname)
         result        = batch_execute.call_next(self.next_dict)
 
         self.bmlog.debug(self.bmlogname, f'BatchServerModel batchserver_term end : NEXTバッチ処理 あり\n')

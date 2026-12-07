@@ -93,18 +93,19 @@ class OrderList_model():
 
         # 文字列リテラルへ埋め込むため、値は必ず escapeSqlLiteral を通す（commons/sqlescape.py の説明を参照）
         w_検索顧客ＩＤ = escapeSqlLiteral(requestdict['検索顧客ＩＤ']['value'][0])
-        w_検索顧客氏名 = escapeSqlLiteral(requestdict['検索顧客氏名']['value'][0])
+        w_検索顧客名称 = escapeSqlLiteral(requestdict['検索顧客名称']['value'][0])
         w_検索受注日カラ = escapeSqlLiteral(requestdict['検索受注日カラ']['value'][0])
         w_検索受注日マデ = escapeSqlLiteral(requestdict['検索受注日マデ']['value'][0])
+        w_検索受注ステータス = escapeSqlLiteral(requestdict['検索受注ステータス']['value'][0])
 
         # 検索顧客ＩＤ（引用符なしで埋め込むとクォート抜きの注入が可能なため、リテラルとして埋め込む。
         # 顧客ＩＤはinteger列だが、PostgreSQLが文字列リテラルを暗黙キャストするため比較は成立する）
         if w_検索顧客ＩＤ != '':
             rep = rep + f" AND cst.顧客ＩＤ = '{w_検索顧客ＩＤ}'"
 
-        # 検索顧客氏名
-        if w_検索顧客氏名 != '':
-            rep = rep + f" AND cst.顧客氏名 LIKE '%%{w_検索顧客氏名}%%'"
+        # 検索顧客名称
+        if w_検索顧客名称 != '':
+            rep = rep + f" AND cst.顧客名称 LIKE '%%{w_検索顧客名称}%%'"
 
         # 検索受注日カラ
         if w_検索受注日カラ != '':
@@ -113,6 +114,10 @@ class OrderList_model():
         # 検索受注日マデ
         if w_検索受注日マデ != '':
             rep = rep + f" AND hdr.受注日 <= '{w_検索受注日マデ}'"
+
+        # 検索受注ステータス（コード値の完全一致。空＝全件。Issue #30。画面の一覧検索と帳票で同じ条件にする）
+        if w_検索受注ステータス != '':
+            rep = rep + f" AND hdr.受注ステータス = '{w_検索受注ステータス}'"
 
 
         # 検索条件の置き換え && を検索条件に置き換える

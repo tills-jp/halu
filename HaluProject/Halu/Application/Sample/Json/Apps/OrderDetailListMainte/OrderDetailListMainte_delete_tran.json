@@ -1,0 +1,38 @@
+{
+  "request": {
+    "comment": "明細一覧登録（子テーブル） 削除処理  リクエストデータ",
+    "html": "Sample/Json/Apps/OrderDetailListMainte",
+    "mode": "delete",
+    "prog": "no",
+    "model": "yes",
+    "message": {
+      "status": "OK",
+      "msg": ""
+    },
+    "records": [
+      {
+        "id": "header",
+        "before": "",
+        "after": "",
+        "multiline": "no",
+        "record": {
+          "受注番号": {
+            "value": [
+              ""
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "response": {
+    "comment": "明細一覧登録（子テーブル） 削除処理  レスポンスデータ（削除後は表示する受注が無いためレコードは返さない）",
+    "html": "Sample/Json/Apps/OrderDetailListMainte",
+    "mode": "delete",
+    "prog": "no",
+    "message": {
+      "status": "OK",
+      "msg": "削除処理は正常に終了しました。"
+    }
+  }
+}

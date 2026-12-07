@@ -697,8 +697,8 @@
       form.submit();
       body.removeChild(form);
     },
+    // 2026-11-16 Issue #3 帳票・リスト出力で使用しているため「★未使用」の記載を削除
     /**
-     * ★未使用
      * ASGIダウンロード画面表示
      * @memberof HtmlTransitionMixin
      * @param {object} argHash - 画面情報
@@ -1262,22 +1262,34 @@
       responseSize = responseRecords.length;
       datasetSize = datasetRecords.length;
 
-      for (let i = 0; i < responseSize; i++) {
-        //初期化
-        responseRecord = null;
-        //データ取得
-        responseRecord = responseRecords[i];
-        for (let j = 0; j < datasetSize; j++) {
+      // 2026-11-09 Issue #89 コピー中に発火する derive は溜めておき、全レコードのコピー完了後に元の順序で publish する
+      // （コピー途中の半端なデータセットを derive ハンドラが横断集計しないようにする。発火回数・引数・順序は従来どおり）
+      let deferredDerives = [];
+      let prevQueue = this.deriveDeferQueue;
+      this.deriveDeferQueue = deferredDerives;
+      try {
+        for (let i = 0; i < responseSize; i++) {
           //初期化
-          datasetRecord = null;
+          responseRecord = null;
           //データ取得
-          datasetRecord = datasetRecords[j];
-          //responseからdataset.jsonをセットする
-          if (responseRecord["id"] == datasetRecord["id"]) {
-            this.setJsonRecordToDatasetRecord(responseRecord, datasetRecord, pubsub, nonclear);
-            break;
+          responseRecord = responseRecords[i];
+          for (let j = 0; j < datasetSize; j++) {
+            //初期化
+            datasetRecord = null;
+            //データ取得
+            datasetRecord = datasetRecords[j];
+            //responseからdataset.jsonをセットする
+            if (responseRecord["id"] == datasetRecord["id"]) {
+              this.setJsonRecordToDatasetRecord(responseRecord, datasetRecord, pubsub, nonclear);
+              break;
+            }
           }
         }
+      } finally {
+        this.deriveDeferQueue = prevQueue;
+      }
+      for (let k = 0; k < deferredDerives.length; k++) {
+        pubsub.publish(deferredDerives[k]["eventname"], deferredDerives[k]["arg"]);
       }
       $H.log("ModelMixin setJsonRecordsToDataset : end");
     },
@@ -1409,8 +1421,14 @@
       eventname = "derive" + name;
 
       if (pubsub.isEvent(eventname)) {
-        target = objArray[index];
-        arg = { target: target, value: value, row: index, name: name };
+        // 2026-11-09 Issue #89 宣言なしの暗黙グローバルだった target・arg を let に変更
+        let target = objArray[index];
+        let arg = { target: target, value: value, row: index, name: name };
+        // 2026-11-09 Issue #89 応答→データセットのコピー中（setJsonRecordsToDataset）は publish せずに溜める（コピー完了後にまとめて publish される）
+        if (this.deriveDeferQueue) {
+          this.deriveDeferQueue.push({ eventname: eventname, arg: arg });
+          return;
+        }
         pubsub.publish(eventname, arg);
       }
 
@@ -1677,50 +1695,7 @@
         }
       }
     },
-    /**
-     * ★未使用
-     * キー定義情報の番号を指定して、セッションストレージをクリアする
-     * @memberof HtmlTransitionMixin
-     * @param {object} keyInfo - キー定義情報
-     * @param {*} clearNumber - クリア対象番号
-     */
-    clearSessionStorageOfKeyInfoOfNumber: function (keyInfo, clearNumber) {
-      //変数宣言
-      let maxSizeKeyInfo = 0;
-      let maxSizeDataName = 0;
-      let itemName = null;
-
-      // セッションストレージに識別名を保存する
-      sessionStorage.setIdName(this.appspec.sysname + "." + this.appspec.name);
-
-      // セッションストレージの画面ヘッダ キー定義情報をクリアする
-      maxSizeKeyInfo = keyInfo.length;
-      for (let i = 0; i < maxSizeKeyInfo; i++) {
-        //初期化
-        maxSizeDataName = 0;
-        //該当キー情報がない場合次データへ
-        if (clearNumber != keyInfo[i]["datasetid"].slice(-1)) {
-          continue;
-        }
-        //データ取得
-        maxSizeDataName = keyInfo[i]["dataname"].length;
-        for (let j = 0; j < maxSizeDataName; j++) {
-          //初期化
-          itemName = null;
-
-          //データ取得
-          itemName = keyInfo[i]["dataname"][j];
-          //initValueがある場合、セッションストレージへ保存
-          if (this.appspec.isExists(keyInfo[i]["initvalue"])) {
-            sessionStorage.saveItem(itemName, keyInfo[i]["initvalue"][j]);
-          }
-          else {
-            //ない場合、空データを保存
-            sessionStorage.saveItem(itemName, "");
-          }
-        }
-      }
-    },
+    // 2026-11-16 Issue #3 どこからも呼ばれていない clearSessionStorageOfKeyInfoOfNumber（キー定義情報の番号を指定してセッションストレージをクリアする）を削除
     /**
      * セッションストレージのキー定義情報をデータセットに設定する
      * @memberof HtmlTransitionMixin
